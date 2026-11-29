@@ -1,0 +1,28 @@
+{ "" "" "" "Verilog HDL or VHDL warning at user_io.v(271): object \"kbd_out_data_available\" assigned a value but never read" {  } {  } 0 10036 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Inferred dual-clock RAM node \"mist_video:mist_video\|osd:osd\|osd_buffer_rtl_0\" from synchronous design logic.  The read-during-write behavior of a dual-clock RAM is undefined and may not match the behavior of the original design." {  } {  } 0 276027 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "11 hierarchies have connectivity warnings - see the Connectivity Checks report folder" {  } {  } 0 12241 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Tri-state node(s) do not directly drive top-level pin(s)" {  } {  } 0 13046 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Output pins are stuck at VCC or GND" {  } {  } 0 13024 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Implemented PLL \"pll:pll\|altpll:altpll_component\|pll_altpll:auto_generated\|pll1\" as Cyclone III PLL type, but with warnings" {  } {  } 0 15536 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Some pins have incomplete I/O assignments. Refer to the I/O Assignment Warnings report for details" {  } {  } 0 15714 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignoring some wildcard destinations of fast I/O register assignments" {  } {  } 0 176251 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "23 pins must meet Altera requirements for 3.3-, 3.0-, and 2.5-V interfaces. For more information, refer to AN 447: Interfacing Cyclone III Devices with 3.3/3.0/2.5-V LVTTL/LVCMOS I/O Systems." {  } {  } 0 169177 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "PCI-clamp diode is not supported in this mode. The following 1 pins must meet the Altera requirements for 3.3V, 3.0V, and 2.5V interfaces if they are connected to devices other than the supported configuration devices. In these cases, Altera recommends termination method as specified in the Application Note 447." {  } {  } 0 169203 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Inferred dual-clock RAM node \"ZeroHour_top:u_zerohour\|dpram:sprite_ram\|mem_rtl_0\" from synchronous design logic.  The read-during-write behavior of a dual-clock RAM is undefined and may not match the behavior of the original design." {  } {  } 0 276027 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Inferred dual-clock RAM node \"ZeroHour_top:u_zerohour\|dpram:video_ram\|mem_rtl_0\" from synchronous design logic.  The read-during-write behavior of a dual-clock RAM is undefined and may not match the behavior of the original design." {  } {  } 0 276027 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "5 hierarchies have connectivity warnings - see the Connectivity Checks report folder" {  } {  } 0 12241 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Design contains 1 input pin(s) that do not drive logic" {  } {  } 0 21074 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Node: clk40 was determined to be a clock but was found without an associated clock assignment." {  } {  } 0 332060 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "No paths exist between clock target \"SDRAM_CLK\" of clock \"SDRAM_CLK\" and its clock source. Assuming zero source clock latency." {  } {  } 0 332088 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored filter at ZeroHour.sdc(16): pll\|altpll_component\|auto_generated\|pll1\|clk\[2\] could not be matched with a pin" {  } {  } 0 332174 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored create_generated_clock at ZeroHour.sdc(16): Argument -source is an empty collection" {  } {  } 0 332049 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored filter at ZeroHour.sdc(18): pll\|altpll_component\|auto_generated\|pll1\|clk\[2\] could not be matched with a clock" {  } {  } 0 332174 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored filter at ZeroHour.sdc(21): SDRAM_CLK could not be matched with a clock" {  } {  } 0 332174 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored set_input_delay at ZeroHour.sdc(21): Argument -clock is not an object ID" {  } {  } 0 332049 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored set_input_delay at ZeroHour.sdc(22): Argument -clock is not an object ID" {  } {  } 0 332049 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored set_output_delay at ZeroHour.sdc(23): Argument -clock is not an object ID" {  } {  } 0 332049 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored set_output_delay at ZeroHour.sdc(24): Argument -clock is not an object ID" {  } {  } 0 332049 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Ignored set_multicycle_path at ZeroHour.sdc(26): Argument <from> is an empty collection" {  } {  } 0 332049 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Node: ZeroHour_top:u_zerohour\|clk_cpu was determined to be a clock but was found without an associated clock assignment." {  } {  } 0 332060 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Node: ZeroHour_top:u_zerohour\|clk_vid was determined to be a clock but was found without an associated clock assignment." {  } {  } 0 332060 "" 0 0 "Quartus II" 0 -1 0 ""}
+{ "" "" "" "Node: clk_40 was determined to be a clock but was found without an associated clock assignment." {  } {  } 0 332060 "" 0 0 "Quartus II" 0 -1 0 ""}

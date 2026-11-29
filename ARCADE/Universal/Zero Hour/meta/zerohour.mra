@@ -1,0 +1,53 @@
+<misterromdescription>
+    <name>Zero Hour</name>
+    <mameversion>0260</mameversion>
+    <setname>zerohour</setname>
+    <mratimestamp>20261128000000</mratimestamp>
+    <year>1980</year>
+    <manufacturer>Universal</manufacturer>
+    <category>Space / Shooter</category>
+    <rbf>zerohour</rbf>
+
+    <rotation>vertical (ccw)</rotation>
+
+    <buttons names="Fire,Start 1P,Start 2P,Coin 1,Coin 2" default="A,Start,Select,R1,L1"/>
+
+    <switches default="00,00,00,00">
+        <!-- DSW1 (Byte 0) -->
+        <dip bits="5"    name="Cabinet"    ids="Upright,Cocktail"/>
+        <dip bits="6,7"  name="Bonus Life" ids="None,10000,8000,5000"/>
+        <dip bits="8,9"  name="Lives"      ids="2,5,4,3"/>
+
+        <!-- DSW2 (Byte 1) -->
+        <dip bits="10,13" name="Coin A"     ids="1C_9C,1C_8C,1C_7C,1C_6C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C,1C_1C,1C_1C"/>
+        <dip bits="14,17" name="Coin B"    ids="1C_9C,1C_8C,1C_7C,1C_6C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C,1C_1C,1C_1C"/>
+    </switches>
+
+    <!-- Haupt-ROMs + PROMs (ioctl_index = 0) -->
+    <rom index="0" zip="zerohour.zip" md5="none">
+        <!-- 0x0000 - 0x2FFF: maincpu (12 KB) -->
+        <part name="ze1_1.c8" crc="0dff4b48"/>
+        <part name="ze2_2.c7" crc="cf41b6ac"/>
+        <part name="ze3_3.c6" crc="5ef48b67"/>
+        <part name="ze4_4.c5" crc="25c5872d"/>
+        <part name="ze5_5.c4" crc="d7ce3add"/>
+        <part name="ze6_6.c3" crc="8a93ae6e"/>
+
+        <!-- 0x3000 - 0x37FF: gfx1 Tile-ROM (2 KB) -->
+        <part name="z9" crc="17ae6f13"/>
+
+        <!-- 0x3800 - 0x47FF: gfx2 Sprite-ROMs (4 KB) -->
+        <part name="z7" crc="4c12f59d"/>
+        <part name="z8" crc="6b9a6b6e"/>
+
+        <!-- 0x4800 - 0x485F: Color PROMs (96 Byte) -->
+        <part name="z1.ic2" crc="b55aee56"/>
+        <part name="z2.n2"  crc="9adabf46"/>
+        <part name="z3.u6"  crc="27fa3a50"/>
+    </rom>
+
+    <!-- Core-Mode (ioctl_index = 1: 0x00 = Zero Hour, 0x01 = Red Clash) -->
+    <rom index="1">
+        <part>00</part>
+    </rom>
+</misterromdescription>
