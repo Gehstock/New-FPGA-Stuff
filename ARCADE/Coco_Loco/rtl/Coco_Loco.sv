@@ -1,5 +1,3 @@
-`default_nettype none
-
 module Coco_Loco(
     output        LED,
     output  [5:0] VGA_R,

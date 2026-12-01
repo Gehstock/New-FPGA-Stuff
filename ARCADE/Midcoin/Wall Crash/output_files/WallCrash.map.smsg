@@ -1,0 +1,7 @@
+Info (10281): Verilog HDL Declaration information at mist_video.v(68): object "VIDEO_CLEANER" differs only in case from object "video_cleaner" in the same scope
+Info (10281): Verilog HDL Declaration information at mist_video.v(37): object "R" differs only in case from object "r" in the same scope
+Info (10281): Verilog HDL Declaration information at mist_video.v(38): object "G" differs only in case from object "g" in the same scope
+Info (10281): Verilog HDL Declaration information at mist_video.v(39): object "B" differs only in case from object "b" in the same scope
+Warning (10036): Verilog HDL or VHDL warning at user_io.v(271): object "kbd_out_data_available" assigned a value but never read
+Warning (276027): Inferred dual-clock RAM node "mist_video:mist_video|osd:osd|osd_buffer_rtl_0" from synchronous design logic.  The read-during-write behavior of a dual-clock RAM is undefined and may not match the behavior of the original design.
+Warning (13024): Output pins are stuck at VCC or GND

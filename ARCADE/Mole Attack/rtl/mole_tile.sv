@@ -47,23 +47,20 @@ module mole_tile (
     
     assign video_tile_addr = (final_row * 6'd40) + final_col;
 
-    dpram #(
-        .address_width(10),
-        .data_width(16)
-    ) video_tile_ram (
-        .clock_a   (clk_sys),
-        .clock_b   (clk_sys),
+    dpram #(10,16) video_tile_ram (
+        .clk_a   (clk_sys),
+        .clk_b   (clk_sys),
         .enable_a  (1'b1),
-        .wren_a    (cpu_we),
-        .address_a (cpu_addr),
-        .data_a    ({6'b000000, tile_bank[1:0], cpu_din}),
-        .q_a       (video_tile_a),
+        .we_a    (cpu_we),
+        .addr_a (cpu_addr),
+        .din_a    ({6'b000000, tile_bank[1:0], cpu_din}),
+        .dout_a       (video_tile_a),
 
         .enable_b  (1'b1),
-        .wren_b    (1'b0),
-        .address_b (video_tile_addr),
-        .data_b    (16'h0000),
-        .q_b       (video_tile_b)
+        .we_b    (1'b0),
+        .addr_b (video_tile_addr),
+        .din_b    (16'h0000),
+        .dout_b       (video_tile_b)
     );
 
     assign cpu_dout          = video_tile_a[7:0];

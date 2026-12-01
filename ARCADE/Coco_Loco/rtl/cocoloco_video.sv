@@ -1,5 +1,3 @@
-`default_nettype none
-
 module cocoloco_video (
     input  wire        clk,
     input  wire        clk_pix_en,      
@@ -48,68 +46,72 @@ module cocoloco_video (
     wire [7:0] p0_vid_q, p1_vid_q, p2_vid_q, p3_vid_q;
 
     spram #(13,8) wram_inst (
-        .clock   (clk),
+        .clk   (clk),
         .enable  (1'b1),
-        .address (internal_addr),
-        .data    (cpu_vram_data),
-        .q       (wram_q),
-        .wren    (wram_we)
+        .addr (internal_addr),
+        .din    (cpu_vram_data),
+        .dout       (wram_q),
+        .we    (wram_we)
     );
 
     dpram #(13,8) vram_p0 (
-        .clock    (clk),
+        .clk_a    (clk),
         .enable_a (1'b1), 
-		  .wren_a(vram_base_we), 
-		  .address_a(internal_addr), 
-		  .data_a(p0_data_in), 
-		  .q_a(p0_cpu_q),
+		  .we_a(vram_base_we), 
+		  .addr_a(internal_addr), 
+		  .din_a(p0_data_in), 
+		  .dout_a(p0_cpu_q),
+		  .clk_b    (clk),
         .enable_b (1'b1), 
-		  .wren_b(1'b0),         
-		  .address_b(base_render_addr), 
-		  .data_b(8'h00),  
-		  .q_b(p0_vid_q)
+		  .we_b(1'b0),         
+		  .addr_b(base_render_addr), 
+		  .din_b(8'h00),  
+		  .dout_b(p0_vid_q)
     );
 
     dpram #(13,8) vram_p1 (
-        .clock    (clk),
+        .clk_a    (clk),
         .enable_a (1'b1), 
-		  .wren_a(vram_base_we), 
-		  .address_a(internal_addr), 
-		  .data_a(p1_data_in), 
-		  .q_a(p1_cpu_q),
+		  .we_a(vram_base_we), 
+		  .addr_a(internal_addr), 
+		  .din_a(p1_data_in), 
+		  .dout_a(p1_cpu_q),
+		  .clk_b    (clk),
         .enable_b (1'b1), 
-		  .wren_b(1'b0),         
-		  .address_b(base_render_addr), 
-		  .data_b(8'h00),  
-		  .q_b(p1_vid_q)
+		  .we_b(1'b0),         
+		  .addr_b(base_render_addr), 
+		  .din_b(8'h00),  
+		  .dout_b(p1_vid_q)
     );
 
     dpram #(13,8) vram_p2 (
-        .clock    (clk),
+        .clk_a    (clk),
         .enable_a (1'b1), 
-		  .wren_a(vram_base_we), 
-		  .address_a(internal_addr), 
-		  .data_a(p2_data_in), 
-		  .q_a(p2_cpu_q),
+		  .we_a(vram_base_we), 
+		  .addr_a(internal_addr), 
+		  .din_a(p2_data_in), 
+		  .dout_a(p2_cpu_q),
+		  .clk_b    (clk),
         .enable_b (1'b1), 
-		  .wren_b(1'b0),         
-		  .address_b(base_render_addr), 
-		  .data_b(8'h00),  
-		  .q_b(p2_vid_q)
+		  .we_b(1'b0),         
+		  .addr_b(base_render_addr), 
+		  .din_b(8'h00),  
+		  .dout_b(p2_vid_q)
     );
 
     dpram #(13,8) vram_p3 (
-        .clock    (clk),
+        .clk_a    (clk),
         .enable_a (1'b1), 
-		  .wren_a(vram_base_we), 
-		  .address_a(internal_addr), 
-		  .data_a(p3_data_in), 
-		  .q_a(p3_cpu_q),
+		  .we_a(vram_base_we), 
+		  .addr_a(internal_addr), 
+		  .din_a(p3_data_in), 
+		  .dout_a(p3_cpu_q),
+		  .clk_b    (clk),
         .enable_b (1'b1), 
-		  .wren_b(1'b0),         
-		  .address_b(base_render_addr), 
-		  .data_b(8'h00),  
-		  .q_b(p3_vid_q)
+		  .we_b(1'b0),         
+		  .addr_b(base_render_addr), 
+		  .din_b(8'h00),  
+		  .dout_b(p3_vid_q)
     );
 
     reg is_cpu_vram_reg;

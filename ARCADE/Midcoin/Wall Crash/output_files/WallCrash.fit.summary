@@ -1,0 +1,16 @@
+Fitter Status : Successful - Mon Nov 30 16:57:11 2026
+Quartus II 64-Bit Version : 13.1.4 Build 182 03/12/2014 SJ Web Edition
+Revision Name : WallCrash
+Top-level Entity Name : WallCrash
+Family : Cyclone III
+Device : EP3C25E144C8
+Timing Models : Final
+Total logic elements : 5,045 / 24,624 ( 20 % )
+    Total combinational functions : 4,702 / 24,624 ( 19 % )
+    Dedicated logic registers : 1,649 / 24,624 ( 7 % )
+Total registers : 1717
+Total pins : 69 / 83 ( 83 % )
+Total virtual pins : 0
+Total memory bits : 81,920 / 608,256 ( 13 % )
+Embedded Multiplier 9-bit elements : 0 / 132 ( 0 % )
+Total PLLs : 1 / 4 ( 25 % )

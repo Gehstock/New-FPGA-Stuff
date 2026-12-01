@@ -1,5 +1,3 @@
-`default_nettype none
-
 module cocoloco_audio (
     input  wire        clk,
     input  wire        clk_snd_en,
@@ -15,55 +13,67 @@ module cocoloco_audio (
     output reg  [9:0]  audio_out
 );
 
-    reg psg_bc;
-    reg psg_bdir;
+    logic psg_bc1;
+    logic psg_bdir;
 
     always_comb begin
-        psg_bc   = 1'b0;
+        psg_bc1  = 1'b0;
         psg_bdir = 1'b0;
         
         if (psg_ad) begin
-            psg_bc   = 1'b1; 
+            psg_bc1  = 1'b1; 
             psg_bdir = 1'b1;
         end else if (psg_wr) begin
-            psg_bc   = 1'b0; 
+            psg_bc1  = 1'b0; 
             psg_bdir = 1'b1;
         end else if (psg_rd) begin
-            psg_bc   = 1'b1; 
+            psg_bc1  = 1'b1; 
             psg_bdir = 1'b0;
         end
     end
 
+    wire [7:0] ym_din;
+    wire [7:0] ym_dout;
+    wire       ym_dout_oe_l;
+    wire [9:0] ym_audio_l;
 
-    wire [7:0] ch_a;
-    wire [7:0] ch_b;
-    wire [7:0] ch_c;
+    assign ym_din   = psg_ad ? {4'h0, data_in[3:0]} : data_in;
+    assign data_out = (!ym_dout_oe_l) ? ym_dout : 8'hFF;
 
-    ym2149 sound_chip (
-        .CLK       (clk),
-        .CE        (clk_snd_en),
-        .RESET     (reset),
-        .BDIR      (psg_bdir),
-        .BC        (psg_bc),
-        .DI        (data_in),
-        .DO        (data_out),
-        .CHANNEL_A (ch_a),
-        .CHANNEL_B (ch_b),
-        .CHANNEL_C (ch_c),
-        .SEL       (1'b1),
-        .MODE      (1'b0),
-        .ACTIVE    (),
-        .IOA_in    (dsw1), 
-        .IOA_out   (),
-        .IOB_in    (dsw2), 
-        .IOB_out   ()
+    YM2149 #(
+        .MIXER_VOLTABLE (1'b1),
+        .IO_OUT_READ_IN (1'b1)
+    ) sound_chip (
+        .I_DA       (ym_din),
+        .O_DA       (ym_dout),
+        .O_DA_OE_L  (ym_dout_oe_l),
+        .I_A9_L     (1'b0),
+        .I_A8       (1'b1),
+        .I_BDIR     (psg_bdir),
+        .I_BC2      (1'b1),
+        .I_BC1      (psg_bc1),
+        .I_SEL_L    (1'b1),
+        .I_STEREO   (1'b0),
+        .O_AUDIO    (),
+        .O_CHAN     (),
+        .O_AUDIO_L  (ym_audio_l),
+        .O_AUDIO_R  (),
+        .I_IOA      (dsw1),
+        .O_IOA      (),
+        .O_IOA_OE_L (),
+        .I_IOB      (dsw2),
+        .O_IOB      (),
+        .O_IOB_OE_L (),
+        .ENA        (clk_snd_en),
+        .RESET_L    (~reset),
+        .CLK        (clk)
     );
 
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             audio_out <= 10'd0;
         end else begin
-            audio_out <= ({2'b00, ch_a} + {2'b00, ch_b} + {2'b00, ch_c});
+            audio_out <= ym_audio_l;
         end
     end
 

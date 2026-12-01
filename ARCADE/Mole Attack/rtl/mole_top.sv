@@ -168,12 +168,12 @@ module mole_top (
     end
 
     spram #(10,8) main_work_ram (
-        .clock  (clk_sys),
+        .clk  (clk_sys),
         .enable (1'b1),
-        .address(cpu_addr[9:0]),
-        .data   (cpu_dout),
-        .wren   (ram_wren),
-        .q      (ram_dout)
+        .addr(cpu_addr[9:0]),
+        .din   (cpu_dout),
+        .we   (ram_wren),
+        .dout      (ram_dout)
     );
 
     rom_m3a rom_inst_3 (

@@ -14,61 +14,76 @@ module mole_audio (
     logic is_ay_zone;
     assign is_ay_zone = (cpu_addr == 16'h8C00 || cpu_addr == 16'h8C01);
     assign sound_ack  = is_ay_zone;
-    logic [3:0] current_reg, next_reg;
-    assign next_reg = (is_ay_zone && cpu_addr[0] && !cpu_rw_n) ? cpu_dout[3:0] : current_reg;
-
-    always_ff @(posedge clk_sys or negedge rst_n) begin
-        if (!rst_n) begin
-            current_reg <= 4'd0;
-        end else if (cpu_en && !cpu_rw_n && is_ay_zone && cpu_addr[0]) begin
-            current_reg <= cpu_dout[3:0];
-        end
-    end
 
     logic [3:0] clk_2mhz_div;
-    logic       jt49_clk_en;
+    logic       ym_clk_en;
     always_ff @(posedge clk_sys or negedge rst_n) begin
         if (!rst_n) begin
             clk_2mhz_div <= 4'd0;
-            jt49_clk_en  <= 1'b0;
+            ym_clk_en    <= 1'b0;
         end else begin
             if (clk_2mhz_div == 4'd9) begin
                 clk_2mhz_div <= 4'd0;
             end else begin
                 clk_2mhz_div <= clk_2mhz_div + 4'd1;
             end
-            jt49_clk_en <= (clk_2mhz_div == 4'd0);
+            ym_clk_en <= (clk_2mhz_div == 4'd0);
         end
     end
 
-    logic cs_n, wr_n;
+    logic bdir;
+    logic bc1;
     always_comb begin
-        cs_n = 1'b1;
-        wr_n = 1'b1;
-        if (is_ay_zone && !cpu_addr[0]) begin
-            cs_n = 1'b0;
-            wr_n = cpu_rw_n;
+        bdir = 1'b0;
+        bc1  = 1'b0;
+        if (is_ay_zone && cpu_en) begin
+            if (cpu_addr[0] && !cpu_rw_n) begin
+                bdir = 1'b1;
+                bc1  = 1'b1;
+            end else if (!cpu_addr[0] && !cpu_rw_n) begin
+                bdir = 1'b1;
+                bc1  = 1'b0;
+            end else if (!cpu_addr[0] && cpu_rw_n) begin
+                bdir = 1'b0;
+                bc1  = 1'b1;
+            end
         end
     end
 
-    logic [7:0] jt49_dout;
-    assign sound_dout = (is_ay_zone && cpu_rw_n) ? jt49_dout : 8'hFF;
+    logic [7:0] ym_din;
+    assign ym_din = cpu_addr[0] ? {4'h0, cpu_dout[3:0]} : cpu_dout;
 
-    jt49 u_jt49 (
-        .rst_n      (rst_n),
-        .clk        (clk_sys),
-        .clk_en     (jt49_clk_en),  
-        .addr       (next_reg),
-        .cs_n       (cs_n),
-        .wr_n       (wr_n),         
-        .din        (cpu_dout),     
-        .dout       (jt49_dout),    
-        .sel        (1'b1),         
-        .sound      (audio),
-        .A(), .B(), .C(), .sample(),
-        .IOA_in(8'hFF), .IOA_out(), .IOA_oe(),
-        .IOB_in(8'hFF), .IOB_out(), .IOB_oe()
+    logic [7:0] ym_dout;
+    logic       ym_dout_oe_l;
+    assign sound_dout = (!ym_dout_oe_l) ? ym_dout : 8'hFF;
+
+    YM2149 #(
+        .MIXER_VOLTABLE (1'b0),
+        .IO_OUT_READ_IN (1'b1)
+    ) u_ym2149 (
+        .I_DA       (ym_din),
+        .O_DA       (ym_dout),
+        .O_DA_OE_L  (ym_dout_oe_l),
+        .I_A9_L     (1'b0),
+        .I_A8       (is_ay_zone),
+        .I_BDIR     (bdir),
+        .I_BC2      (1'b1),
+        .I_BC1      (bc1),
+        .I_SEL_L    (1'b1),
+        .I_STEREO   (1'b0),
+        .O_AUDIO    (),
+        .O_CHAN     (),
+        .O_AUDIO_L  (audio),
+        .O_AUDIO_R  (),
+        .I_IOA      (8'hFF),
+        .O_IOA      (),
+        .O_IOA_OE_L (),
+        .I_IOB      (8'hFF),
+        .O_IOB      (),
+        .O_IOB_OE_L (),
+        .ENA        (ym_clk_en),
+        .RESET_L    (rst_n),
+        .CLK        (clk_sys)
     );
 
 endmodule
-

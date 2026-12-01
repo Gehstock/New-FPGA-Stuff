@@ -1,6 +1,3 @@
-
-`default_nettype none
-
 module cocoloco_top (
     input  wire        clk,              
     input  wire        reset,            
@@ -68,8 +65,8 @@ module cocoloco_top (
     );
 
 
-    wire is_wram   = (cpu_addr[15:13] == 3'b000);  // $0000 - $1FFF (Haupt-RAM)
-    wire is_vram   = (cpu_addr[15:13] == 3'b001);  // $2000 - $3FFF (Video-RAM)
+    wire is_wram   = (cpu_addr[15:13] == 3'b000);
+    wire is_vram   = (cpu_addr[15:13] == 3'b001);
     wire unified_ram_cs = is_wram || is_vram;
     wire is_psg_rd = (cpu_addr[15:0]  == 16'h6001);
     wire is_psg_wr = (cpu_addr[15:0]  == 16'h6002);
