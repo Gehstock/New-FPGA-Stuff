@@ -283,7 +283,7 @@ always @(posedge clk) begin
 				SDRAM_BA <= addr_latch_next[1][24:23];
 				addr_last2[next_port[1]] <= addr_latch_next[1][16:2];
 				if (next_port[1] == PORT_REQ) begin
-					{ oe_latch[1], we_latch[1] } <= { ~port1_we, port1_we };
+					{ oe_latch[1], we_latch[1] } <= { ~port2_we, port2_we };
 					ds[1] <= port2_ds;
 					din_latch[1] <= port2_d;
 					port2_state <= port2_req;
