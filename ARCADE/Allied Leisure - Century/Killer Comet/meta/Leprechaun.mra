@@ -1,0 +1,20 @@
+<misterromdescription>
+	<name>Leprechaun</name>
+	<mameversion>0260</mameversion>
+	<setname>leprechn</setname>
+	<year>1982</year>
+	<manufacturer>Pacific Polytechnical Corp.</manufacturer>
+	<category>Maze</category>
+	<rbf>KILLCOM</rbf>
+	<rom index="0" zip="leprechn.zip" md5="none">
+		<part name="1.u13" crc="2c4a46ca"/>
+		<part name="2.u14" crc="6ed26b3e"/>
+		<part name="3.u15" crc="b5f79fd8"/>
+		<part name="4.u16" crc="6c12a065"/>
+		<part name="5.u17" crc="21ddb539"/>
+		<part name="6.u18" crc="03c34dce"/>
+		<part name="7.u19" crc="7e06d56d"/>
+		<part name="8.u20" crc="097ede60"/>
+		<part name="lepsound" crc="6651e294"/>
+	</rom>
+</misterromdescription>

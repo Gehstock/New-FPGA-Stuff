@@ -1,0 +1,22 @@
+<misterromdescription>
+	<name>Megatack</name>
+	<mameversion>0260</mameversion>
+	<setname>megatack</setname>
+	<year>1980</year>
+	<manufacturer>Centuri (Game Plan license)</manufacturer>
+	<category>Space / Shooter</category>
+	<rbf>KILLCOM</rbf>
+	<rom index="0" zip="megatack.zip" md5="none">
+		<part repeat="0x4000">FF</part>
+		<part name="megattac.e2" crc="33fa5104"/>
+		<part name="megattac.f2" crc="af5e96b1"/>
+		<part name="megattac.g2" crc="670103ea"/>
+		<part name="megattac.j2" crc="4573b798"/>
+		<part name="megattac.j1" crc="3b1d01a1"/>
+		<part name="megattac.g1" crc="eed75ef4"/>
+		<part name="megattac.f1" crc="c93a8ed4"/>
+		<part name="megattac.e1" crc="d9996b9f"/>
+		<part name="megatsnd.e1" crc="0c186bdb"/>
+		<part name="megatsnd.e1" crc="0c186bdb"/>
+	</rom>
+</misterromdescription>

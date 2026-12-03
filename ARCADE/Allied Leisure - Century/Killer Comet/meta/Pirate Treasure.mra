@@ -1,0 +1,20 @@
+<misterromdescription>
+	<name>Pirate Treasure</name>
+	<mameversion>0260</mameversion>
+	<setname>piratetr</setname>
+	<year>1982</year>
+	<manufacturer>Pacific Polytechnical Corp. (Tong Electronic license)</manufacturer>
+	<category>Maze</category>
+	<rbf>KILLCOM</rbf>
+	<rom index="0" zip="piratetr.zip" md5="none">
+		<part name="1.u13" crc="4433bb61"/>
+		<part name="2.u14" crc="9bdc4b77"/>
+		<part name="3.u15" crc="ebced718"/>
+		<part name="4.u16" crc="f494e657"/>
+		<part name="5.u17" crc="2789d68e"/>
+		<part name="6.u18" crc="d91abb3a"/>
+		<part name="7.u19" crc="6e8808c4"/>
+		<part name="8.u20" crc="2802d626"/>
+		<part name="s.u31" crc="2fe86a11"/>
+	</rom>
+</misterromdescription>
