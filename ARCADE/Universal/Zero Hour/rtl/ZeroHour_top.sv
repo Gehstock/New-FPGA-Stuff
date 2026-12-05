@@ -91,10 +91,7 @@ module ZeroHour_top (
     logic [9:0] vid_sram_addr;
     logic [7:0] vid_sram_q;
 
-    dpram #(
-        .address_width(10),
-        .data_width(8)
-    ) sprite_ram (
+    dpram #(10,8) sprite_ram (
         .clk_a    (clk_cpu),
         .clk_b    (clk_vid),
         .enable_a (1'b1),
@@ -113,10 +110,7 @@ module ZeroHour_top (
     logic [9:0] vid_vram_addr;
     logic [7:0] vid_vram_q;
 
-    dpram #(
-        .address_width(10),
-        .data_width(8)
-    ) video_ram (
+    dpram #(10,8) video_ram (
         .clk_a    (clk_cpu),
         .clk_b    (clk_vid),
         .enable_a (1'b1),

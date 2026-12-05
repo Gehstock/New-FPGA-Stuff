@@ -8,11 +8,8 @@
     <category>Space / Shooter</category>
     <rbf>zerohour</rbf>
 
-    <rotation>vertical (ccw)</rotation>
-
     <buttons names="Fire,Start 1P,Start 2P,Coin 1,Coin 2" default="A,Start,Select,R1,L1"/>
-
-    <switches default="FF,FF">
+    <switches>
         <!-- DSW1 (Byte 0) -->
         <dip bits="5,6"  name="Difficulty" ids="Hardest,Hard,Medium,Easy"/>
         <dip bits="7"    name="Unknown 1"  ids="On,Off"/>

@@ -97,11 +97,11 @@ module ZeroHour_video (
     reg [7:0] bullet_x_attr [0:31];
     reg [7:0] bullet_y_pos  [0:31];
     reg [6:0] bul_fetch_cnt;
-    wire      bul_fetching = (h_cnt >= 9'd246) && (h_cnt <= 9'd309);
+    wire      bul_fetching = (h_cnt >= 9'd246) && (h_cnt <= 9'd310);
 
     always @(posedge clk_vid or negedge rst_n) begin
         if (!rst_n) begin
-            bul_fetch_cnt <= 7'd0;
+            bul_fetch_cnt <= 7'd64;
         end else if (ce_pix) begin
             if (h_cnt == 9'd246) begin
                 bul_fetch_cnt <= 7'd0;
@@ -114,6 +114,9 @@ module ZeroHour_video (
             end
         end
     end
+
+
+    wire [7:0] bul_cur_y = flip_screen ? ~v_cnt[7:0] : v_cnt[7:0];
 
     reg       bullet_hit;
     reg [4:0] bullet_pen;
@@ -132,9 +135,9 @@ module ZeroHour_video (
             if (flip_screen) b_sx = 9'd264 - b_sx;
             b_sx = b_sx - {6'd0, bullet_x_attr[b_i][5:3]};
             b_sy = 8'hFF - bullet_y_pos[b_i];
-            b_w  = 4'd8 - {1'b0, bullet_x_attr[b_i][7:6], 1'b0};
+            b_w  = 4'd8 - {1'b0, bullet_x_attr[b_i][7:6], 1'd0};
 
-            b_dy = b_sy - v_cnt[7:0];
+            b_dy = b_sy - bul_cur_y;
             b_dx = h_cnt - b_sx;
 
             if ((b_dy < 8'd2) && (b_dx < {5'd0, b_w})) begin
@@ -148,7 +151,8 @@ module ZeroHour_video (
     wire [1:0] tile_pix;
     wire [2:0] tile_color;
 
-    assign vram_addr = bul_fetching ? {4'd0, bul_fetch_cnt[5:0]} : tile_vram_addr;
+    assign vram_addr = bul_fetching ? {4'd0, bul_fetch_cnt[0:0], bul_fetch_cnt[5:1]} : tile_vram_addr;
+
 
     ZeroHour_tile u_tile (
         .clk_vid       (clk_vid),
@@ -171,8 +175,13 @@ module ZeroHour_video (
         .clk_vid     (clk_vid),
         .ce_pix      (ce_pix),
         .rst_n       (rst_n),
+        .core_mod    (core_mod),
         .gfxbank     (gfxbank),
         .flip_screen (flip_screen),
+        .ioctl_wr    (ioctl_wr),
+        .ioctl_addr  (ioctl_addr),
+        .ioctl_dout  (ioctl_dout),
+        .ioctl_index (ioctl_index),
         .h_cnt       (h_cnt),
         .v_cnt       (v_cnt),
         .sram_addr   (sram_addr),
@@ -181,6 +190,7 @@ module ZeroHour_video (
         .sp_rom_data (sp_rom_data),
         .sp_pix_out  (sp_pix_out)
     );
+
 
     wire       star_en;
     wire [4:0] star_color;

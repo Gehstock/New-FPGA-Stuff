@@ -31,7 +31,7 @@ module ZeroHour (
 `include "rtl\build_id.v"
 
 localparam CONF_STR = {
-    "zerohour;rom;",
+    "zerohour;;",
     "O1,Blending,Off,On;",
     "O34,Scanlines,Off,25%,50%,75%;",
     "DIP;",
@@ -129,9 +129,7 @@ logic [15:0] cpu2_q;
 logic [16:2] sp_addr;
 logic [31:0] sp_q;
 
-sdram #(
-    .MHZ(80)
-) u_sdram (
+sdram #(80) u_sdram (
     .SDRAM_DQ   (SDRAM_DQ),
     .SDRAM_A    (SDRAM_A),
     .SDRAM_DQML (SDRAM_DQML),
@@ -228,19 +226,16 @@ user_io #(
     .status              (status)
 );
 
-logic clk_40 = 1'b0;
-always_ff @(posedge clk_80) clk_40 <= ~clk_40;
-
 mist_video #(
     .COLOR_DEPTH(5),
 	 .SD_HCNT_WIDTH(12))
 mist_video (
-    .clk_sys             (clk_40),
+    .clk_sys             (clk_80),
     .SPI_SCK             (SPI_SCK),
     .SPI_SS3             (SPI_SS3),
     .SPI_DI              (SPI_DI),
     .scanlines           (status[4:3]),
-    .ce_divider          (3'd3),
+    .ce_divider          (3'd4),
     .scandoubler_disable (scandoublerD),
     .no_csync            (no_csync),
     .ypbpr               (ypbpr),

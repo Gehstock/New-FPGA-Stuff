@@ -8,11 +8,8 @@
     <category>Space / Shooter</category>
     <rbf>zerohour</rbf>
 
-    <rotation>vertical (ccw)</rotation>
-
     <buttons names="Fire,Start 1P,Start 2P,Coin 1,Coin 2" default="A,Start,Select,R1,L1"/>
-
-    <switches default="00,00,00,00">
+    <switches>
         <!-- DSW1 (Byte 0) -->
         <dip bits="5"    name="Cabinet"    ids="Upright,Cocktail"/>
         <dip bits="6,7"  name="Bonus Life" ids="None,10000,8000,5000"/>
