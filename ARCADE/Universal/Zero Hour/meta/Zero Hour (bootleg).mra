@@ -1,0 +1,51 @@
+<misterromdescription>
+    <name>Zero Hour (bootleg)</name>
+    <mameversion>0260</mameversion>
+    <setname>zerohouri</setname>
+    <mratimestamp>20261206000000</mratimestamp>
+    <year>1980</year>
+    <manufacturer>bootleg (Inder SA)</manufacturer>
+    <category>Space / Shooter</category>
+    <rbf>zerohour</rbf>
+
+    <buttons names="Fire,Start 1P,Start 2P,Coin 1,Coin 2" default="A,Start,Select,R1,L1"/>
+    <switches default="07,FF">
+        <!-- DSW1 (Byte 0 -> MiSTer Bits 5-12) -->
+        <dip bits="5,7"   name="Unused"     ids="Off,1,2,3,4,5,6,On" default="7"/>
+        <dip bits="8"     name="Cabinet"    ids="Upright,Cocktail" default="0"/>
+        <dip bits="9,10"  name="Bonus Life" ids="None,10000,8000,5000" default="0"/>
+        <dip bits="11,12" name="Lives"      ids="2,5,4,3" default="3"/>
+
+        <!-- DSW2 (Byte 1 -> MiSTer Bits 13-20) -->
+        <dip bits="13,16" name="Coin A"     ids="1C_1C,1C_1C,1C_1C,1C_1C,1C_1C,1C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C" default="15"/>
+        <dip bits="17,20" name="Coin B"     ids="1C_1C,1C_1C,1C_1C,1C_1C,1C_1C,1C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C" default="15"/>
+    </switches>
+
+    <!-- Haupt-ROMs + PROMs (ioctl_index = 0) -->
+    <rom index="0" zip="zerohour.zip|zerohouri.zip" md5="none">
+        <!-- 0x0000 - 0x2FFF: maincpu (12 KB) -->
+        <part name="zhi.c8" crc="0dff4b48"/>
+        <part name="zhi.c7" crc="dcfefb4c"/>
+        <part name="zhi.c6" crc="ddc66d36"/>
+        <part name="zhi.c5" crc="25c5872d"/>
+        <part name="zhi.c4" crc="d7ce3add"/>
+        <part name="zhi.c3" crc="29dee5e4"/>
+
+        <!-- 0x3000 - 0x37FF: gfx1 Tile-ROM (2 KB) -->
+        <part name="zhi.k7" crc="17ae6f13"/>
+
+        <!-- 0x3800 - 0x47FF: gfx2 Sprite-ROMs (4 KB) -->
+        <part name="zhi.k4" crc="4c12f59d"/>
+        <part name="zhi.k5" crc="6b9a6b6e"/>
+
+        <!-- 0x4800 - 0x485F: Color PROMs (96 Byte) -->
+        <part name="z1.ic2" crc="b55aee56"/>
+        <part name="z2.n2"  crc="9adabf46"/>
+        <part name="z3.u6"  crc="27fa3a50"/>
+    </rom>
+
+    <!-- Core-Mode (ioctl_index = 1: 0x00 = Zero Hour, 0x01 = Red Clash) -->
+    <rom index="1">
+        <part>00</part>
+    </rom>
+</misterromdescription>

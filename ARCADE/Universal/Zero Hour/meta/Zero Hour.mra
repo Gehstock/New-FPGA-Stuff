@@ -2,22 +2,23 @@
     <name>Zero Hour</name>
     <mameversion>0260</mameversion>
     <setname>zerohour</setname>
-    <mratimestamp>20261128000000</mratimestamp>
+    <mratimestamp>20261206000000</mratimestamp>
     <year>1980</year>
     <manufacturer>Universal</manufacturer>
     <category>Space / Shooter</category>
     <rbf>zerohour</rbf>
 
     <buttons names="Fire,Start 1P,Start 2P,Coin 1,Coin 2" default="A,Start,Select,R1,L1"/>
-    <switches>
-        <!-- DSW1 (Byte 0) -->
-        <dip bits="5"    name="Cabinet"    ids="Upright,Cocktail"/>
-        <dip bits="6,7"  name="Bonus Life" ids="None,10000,8000,5000"/>
-        <dip bits="8,9"  name="Lives"      ids="2,5,4,3"/>
+    <switches default="07,FF">
+        <!-- DSW1 (Byte 0 -> MiSTer Bits 5-12) -->
+        <dip bits="5,7"   name="Unused"     ids="Off,1,2,3,4,5,6,On" default="7"/>
+        <dip bits="8"     name="Cabinet"    ids="Upright,Cocktail" default="0"/>
+        <dip bits="9,10"  name="Bonus Life" ids="None,10000,8000,5000" default="0"/>
+        <dip bits="11,12" name="Lives"      ids="2,5,4,3" default="3"/>
 
-        <!-- DSW2 (Byte 1) -->
-        <dip bits="10,13" name="Coin A"     ids="1C_9C,1C_8C,1C_7C,1C_6C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C,1C_1C,1C_1C"/>
-        <dip bits="14,17" name="Coin B"    ids="1C_9C,1C_8C,1C_7C,1C_6C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C,1C_1C,1C_1C"/>
+        <!-- DSW2 (Byte 1 -> MiSTer Bits 13-20) -->
+        <dip bits="13,16" name="Coin A"     ids="1C_1C,1C_1C,1C_1C,1C_1C,1C_1C,1C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C" default="15"/>
+        <dip bits="17,20" name="Coin B"     ids="1C_1C,1C_1C,1C_1C,1C_1C,1C_1C,1C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C" default="15"/>
     </switches>
 
     <!-- Haupt-ROMs + PROMs (ioctl_index = 0) -->

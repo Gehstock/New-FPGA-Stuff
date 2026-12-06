@@ -72,13 +72,10 @@ module ZeroHour_top (
     wire vram_en  = cpu_mreq && (z80_addr >= 16'h4000 && z80_addr <= 16'h43FF);
 
     assign cpu1_addr = {3'b000, z80_addr[13:1]};
-    wire [7:0] rom_q = z80_addr[0:0] ? cpu1_q[15:8] : cpu1_q[7:0];
+    wire [7:0] rom_q = z80_addr[0] ? cpu1_q[15:8] : cpu1_q[7:0];
 
     logic [7:0] ram_q;
-    spram #(
-        .address_width(11),
-        .data_width(8)
-    ) work_ram (
+    spram #(11,8) work_ram (
         .clk    (clk_cpu),
         .enable (1'b1),
         .addr   (z80_addr[10:0]),
@@ -157,40 +154,77 @@ module ZeroHour_top (
         end
     end
 
-    logic coin1_q1, coin1_q2;
-    wire  coin1_edge = coin1_q1 && !coin1_q2;
+    logic [17:0] coin1_cnt, coin2_cnt;
+    logic        coin1_clean, coin2_clean;
+    logic        coin1_prev, coin2_prev;
 
     always_ff @(posedge clk_cpu or negedge rst_n) begin
         if (!rst_n) begin
-            coin1_q1    <= 1'b0;
-            coin1_q2    <= 1'b0;
-            irq_pending <= 1'b0;
+            coin1_cnt   <= 18'd0;
+            coin2_cnt   <= 18'd0;
+            coin1_clean <= 1'b0;
+            coin2_clean <= 1'b0;
+            coin1_prev  <= 1'b0;
+            coin2_prev  <= 1'b0;
         end else begin
-            coin1_q1 <= coin1;
-            coin1_q2 <= coin1_q1;
+            if (coin1 != coin1_clean) begin
+                if (coin1_cnt == 18'd131072) begin
+                    coin1_clean <= coin1;
+                    coin1_cnt   <= 18'd0;
+                end else begin
+                    coin1_cnt <= coin1_cnt + 18'd1;
+                end
+            end else begin
+                coin1_cnt <= 18'd0;
+            end
 
+            if (coin2 != coin2_clean) begin
+                if (coin2_cnt == 18'd131072) begin
+                    coin2_clean <= coin2;
+                    coin2_cnt   <= 18'd0;
+                end else begin
+                    coin2_cnt <= coin2_cnt + 18'd1;
+                end
+            end else begin
+                coin2_cnt <= 18'd0;
+            end
+
+            coin1_prev <= coin1_clean;
+            coin2_prev <= coin2_clean;
+        end
+    end
+
+    wire coin1_edge = coin1_clean && !coin1_prev;
+    wire coin2_edge = coin2_clean && !coin2_prev;
+    logic        z80_m1_n;
+    logic        z80_iorq_n;
+    wire         z80_int_ack = (~z80_m1_n) && (~z80_iorq_n);
+    logic [7:0]  irq_timeout;
+
+    always_ff @(posedge clk_cpu or negedge rst_n) begin
+        if (!rst_n) begin
+            irq_pending <= 1'b0;
+            irq_timeout <= 8'd0;
+        end else begin
             if (coin1_edge) begin
                 irq_pending <= 1'b1;
-            end else if (irqack_wr) begin
+                irq_timeout <= 8'd255;
+            end else if (irqack_wr || z80_int_ack || (irq_timeout == 8'd1)) begin
                 irq_pending <= 1'b0;
+                irq_timeout <= 8'd0;
+            end else if (irq_timeout != 8'd0) begin
+                irq_timeout <= irq_timeout - 8'd1;
             end
         end
     end
     assign z80_int_n = ~irq_pending;
 
-    logic coin2_q1, coin2_q2;
-    wire  coin2_edge = coin2_q1 && !coin2_q2;
-    logic [3:0] nmi_cnt;
 
+    logic [3:0] nmi_cnt;
     always_ff @(posedge clk_cpu or negedge rst_n) begin
         if (!rst_n) begin
-            coin2_q1 <= 1'b0;
-            coin2_q2 <= 1'b0;
-            nmi_cnt  <= 4'd0;
+            nmi_cnt <= 4'd0;
         end else begin
-            coin2_q1 <= coin2;
-            coin2_q2 <= coin2_q1;
-
             if (coin2_edge) begin
                 nmi_cnt <= 4'd8;
             end else if (nmi_cnt != 4'd0) begin
@@ -199,6 +233,10 @@ module ZeroHour_top (
         end
     end
     assign z80_nmi_n = (nmi_cnt != 4'd0) ? 1'b0 : 1'b1;
+
+	 
+	 
+	 
 
     logic vblank_sig;
     wire [7:0] in1_composed = {vblank_sig, ~vblank_sig, p2[5:0]};
@@ -221,9 +259,9 @@ module ZeroHour_top (
         end
     end
 
-    wire [2:0] stars_speed = {outlatch1[6:6], outlatch1[5:5], outlatch1[0:0]};
-    wire       flip_screen = outlatch1[7:7];
-    wire       gfxbank     = core_mod ? outlatch1[1:1] : 1'b0;
+    wire [2:0] stars_speed = {outlatch1[6], outlatch1[5], outlatch1[0]};
+    wire       flip_screen = outlatch1[7];
+    wire       gfxbank     = core_mod ? outlatch1[1] : 1'b0;
 
     ZeroHour_video u_video (
         .clk_vid        (clk_vid),
@@ -279,14 +317,9 @@ module ZeroHour_top (
         .INT_n   (z80_int_n),
         .NMI_n   (z80_nmi_n),
         .BUSRQ_n (1'b1),
-        .M1_n    (),
         .MREQ_n  (z80_mreq_n),
-        .IORQ_n  (),
         .RD_n    (z80_rd_n),
         .WR_n    (z80_wr_n),
-        .RFSH_n  (),
-        .HALT_n  (),
-        .BUSAK_n (),
         .A       (z80_addr),
         .DI      (z80_data_in),
         .DO      (z80_data_out)

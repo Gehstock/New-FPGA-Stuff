@@ -24,8 +24,8 @@ module ZeroHour_stars (
         input [16:0] s;
         reg tempbit, fb;
         begin
-            tempbit   = ~s[16:16];
-            fb        = s[4:4] ? ~tempbit : tempbit;
+            tempbit   = ~s[16];
+            fb        = s[4] ? ~tempbit : tempbit;
             lfsr_step = {s[15:0], fb};
         end
     endfunction
@@ -114,10 +114,10 @@ module ZeroHour_stars (
         end
     end
 
-    wire       fb_cur   = cur[4:4] ? cur[16:16] : ~cur[16:16];
+    wire       fb_cur   = cur[4:4] ? cur[16] : ~cur[16:16];
     wire [8:0] x_plus_8 = {1'b0, xloc} + 9'd8;
     wire       hcond    = x_plus_8[4:4];
-    wire       vcond    = core_mod ? y_beam[0:0] : 1'b1;
+    wire       vcond    = core_mod ? y_beam[0] : 1'b1;
     wire       in_win   = flip_screen ? (xloc >= 8'h27) : (xloc <= 8'hD8);
 
     always @(*) begin

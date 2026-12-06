@@ -2,25 +2,24 @@
     <name>Red Clash</name>
     <mameversion>0260</mameversion>
     <setname>redclash</setname>
-    <mratimestamp>20261128000000</mratimestamp>
+    <mratimestamp>20261206000000</mratimestamp>
     <year>1981</year>
     <manufacturer>Tehkan</manufacturer>
     <category>Space / Shooter</category>
     <rbf>zerohour</rbf>
 
     <buttons names="Fire,Start 1P,Start 2P,Coin 1,Coin 2" default="A,Start,Select,R1,L1"/>
-    <switches>
-        <!-- DSW1 (Byte 0) -->
-        <dip bits="5,6"  name="Difficulty" ids="Hardest,Hard,Medium,Easy"/>
-        <dip bits="7"    name="Unknown 1"  ids="On,Off"/>
-        <dip bits="8"    name="Cabinet"    ids="Upright,Cocktail"/>
-        <dip bits="9"    name="High Score" ids="0,10000"/>
-        <dip bits="10"    name="Unknown 2"  ids="On,Off"/>
-        <dip bits="11,12"  name="Lives"      ids="1,7,5,3"/>
+    <switches default="37,FF">
+        <!-- DSW1 (Byte 0 -> MiSTer Bits 5-12) -->
+        <dip bits="5,6"   name="Difficulty" ids="Hardest,Hard,Medium,Easy" default="3"/>
+        <dip bits="7"     name="Bonus Life" ids="Once (10000),Every 10000" default="1"/>
+        <dip bits="8"     name="Cabinet"    ids="Upright,Cocktail" default="0"/>
+        <dip bits="9,10"  name="High Score" ids="0,10000,8000,5000" default="3"/>
+        <dip bits="11,12" name="Lives"      ids="1,7,5,3" default="3"/>
 
-        <!-- DSW2 (Byte 1) -->
-        <dip bits="13,16" name="Coin A"     ids="1C_9C,1C_8C,1C_7C,1C_6C,6C_1C,5C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C"/>
-        <dip bits="17,20" name="Coin B"    ids="1C_9C,1C_8C,1C_7C,1C_6C,6C_1C,5C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C"/>
+        <!-- DSW2 (Byte 1 -> MiSTer Bits 13-20) -->
+        <dip bits="13,16" name="Coin A"     ids="1C_9C,1C_8C,1C_7C,1C_6C,6C_1C,5C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C" default="15"/>
+        <dip bits="17,20" name="Coin B"     ids="1C_9C,1C_8C,1C_7C,1C_6C,6C_1C,5C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C" default="15"/>
     </switches>
 
     <!-- Haupt-ROMs + PROMs (ioctl_index = 0) -->
@@ -36,7 +35,7 @@
         <!-- 0x3000 - 0x37FF: gfx1 Tile-ROM (2 KB) -->
         <part name="rc6.12a" crc="da9bbcc2"/>
 
-        <!-- 0x3800 - 0x57FF: gfx2 Sprite-ROMs (8 KB, verschachtelt wie in MAME) -->
+        <!-- 0x3800 - 0x57FF: gfx2 Sprite-ROMs (8 KB) -->
         <part name="rc4.4m" crc="483a1293" offset="0x0000" length="0x0800"/>
         <part name="rc5.5m" crc="c45d9601" offset="0x0000" length="0x0800"/>
         <part name="rc4.4m" crc="483a1293" offset="0x0800" length="0x0800"/>

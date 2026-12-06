@@ -13,11 +13,13 @@ module ZeroHour_tile (
     output wire [2:0]  tile_color
 );
 
+
     wire [8:0] next_h  = (h_cnt == 9'd311) ? 9'd0 : (h_cnt + 9'd1);
-    wire [7:0] fetch_x = flip_screen ? ~next_h[7:0] : next_h[7:0];
+    wire [8:0] pref_h  = (next_h >= 9'd304) ? (next_h - 9'd304) : (next_h + 9'd8);
+    wire [7:0] fetch_h8 = next_h[8] ? 8'd255 : next_h[7:0];
+    wire [7:0] fetch_x  = flip_screen ? ~fetch_h8 : fetch_h8;
     wire [7:0] eff_x   = flip_screen ? ~h_cnt[7:0]  : h_cnt[7:0];
     wire [7:0] eff_y   = flip_screen ? ~v_cnt[7:0]  : v_cnt[7:0];
-
     wire [4:0] f_col = fetch_x[7:3];
     wire [4:0] row   = eff_y[7:3];
 
@@ -26,12 +28,8 @@ module ZeroHour_tile (
     reg [7:0] tile_code;
     reg [2:0] color_latch;
     reg [2:0] color_next;
-    reg [7:0] plane0_next;
-    reg [7:0] plane1_next;
-    reg [7:0] plane0_reg;
-    reg [7:0] plane1_reg;
+    reg [7:0] plane0_next, plane1_next, plane0_reg, plane1_reg;
     reg [2:0] color_reg;
-
     wire [4:0] score_row = row + 5'd12;
     wire [2:0] score_col = {1'b0, score_row[4:3]} ^ 3'd7;
     wire [2:0] calc_col  = (f_col > 5'd27) ? score_col : vram_data[6:4];
@@ -65,12 +63,12 @@ module ZeroHour_tile (
                     tile_rom_addr <= 16'h1800 + {6'd0, byte_addr0[10:1]};
                 end
                 3'd4: begin
-                    plane0_next   <= byte_addr0[0:0] ? tile_rom_data[15:8] : tile_rom_data[7:0];
+                    plane0_next   <= byte_addr0[0] ? tile_rom_data[15:8] : tile_rom_data[7:0];
                     color_next    <= color_latch;
                     tile_rom_addr <= 16'h1800 + {6'd0, byte_addr1[10:1]};
                 end
                 3'd7: begin
-                    plane1_next   <= byte_addr1[0:0] ? tile_rom_data[15:8] : tile_rom_data[7:0];
+                    plane1_next   <= byte_addr1[0] ? tile_rom_data[15:8] : tile_rom_data[7:0];
                 end
                 default: ;
             endcase

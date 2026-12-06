@@ -10,7 +10,7 @@ module ZeroHour_audio (
 
     wire sound_on  = outlatch1[2:2];
     wire dac_bit   = outlatch1[3:3];
-    wire thrust_on = !core_mod && outlatch1[1:1];
+    wire thrust_on = !core_mod && sound_on && outlatch1[1:1];
 
     reg [7:0] l0_prev;
     reg       l1_4_prev;
@@ -27,8 +27,7 @@ module ZeroHour_audio (
         end
     end
 
-    // Oben rechts im Plan: CD4020 Binärzähler (liefert Phi1, Phi2, Phi4, Phi12)
-    // und CD4006 18-Bit Schieberegister (IC11) für das Hardware-Rauschen
+    // CD4020 Binärzähler (Phi1, Phi2, Phi4, Phi12) & CD4006 18-Bit Noise-Shiftreg
     reg [15:0] cd4020;
     reg [17:0] cd4006;
 
@@ -43,18 +42,17 @@ module ZeroHour_audio (
             cd4006 <= 18'h3FFFF;
         end else begin
             cd4020 <= cd4020 + 16'd1;
-            // CD4006 wird vom Zähler getaktet (Feedback Pin 17 ^ Pin 10)
             if (cd4020[6:0] == 7'd0) begin
                 cd4006 <= {cd4006[16:0], cd4006[17] ^ cd4006[10]};
             end
         end
     end
 
-    // Pin 1 (IC6 LM3900 + IC17 NE555 + Phi12-Modulation): Spielerschuss
+    // 1. Pin 1 (IC6 LM3900 + IC17 NE555 + Phi12): Player Fire
     reg [18:0] shoot_env;
     reg [15:0] shoot_cnt;
     reg        shoot_out;
-    wire [15:0] shoot_period = 16'd850 + ({8'd0, ~shoot_env[18:11]} * 16'd22) + (phi12 ? 16'd40 : 16'd0);
+    wire [15:0] shoot_period = 16'd820 + ({8'd0, ~shoot_env[18:11]} * 16'd22) + (phi12 ? 16'd40 : 16'd0);
 
     always @(posedge clk_cpu or negedge rst_n) begin
         if (!rst_n) begin
@@ -79,34 +77,62 @@ module ZeroHour_audio (
         end
     end
 
-    // Pin 10 / Pin 3 (IC11 CD4006 + Phi4-Zerhacker + RC-Entladung): Asteroid Hit 1 & 2
-    reg [19:0] hit_env;
-    reg [11:0] hit_cnt;
-    reg        hit_out;
+    // 2a. Pin 10 (IC11 CD4006 + Phi4): Small Hit (outlatch0[1])
+    reg [19:0] hit1_env;
+    reg [11:0] hit1_cnt;
+    reg        hit1_out;
 
     always @(posedge clk_cpu or negedge rst_n) begin
         if (!rst_n) begin
-            hit_env <= 20'd0;
-            hit_cnt <= 12'd0;
-            hit_out <= 1'b0;
+            hit1_env <= 20'd0;
+            hit1_cnt <= 12'd0;
+            hit1_out <= 1'b0;
         end else begin
-            if (l0_trig[1:1] || l0_trig[2:2]) begin
-                hit_env <= 20'hFFFFF;
-            end else if (hit_env != 20'd0) begin
-                hit_env <= hit_env - 20'd1;
-                if (hit_cnt >= 12'd1900) begin
-                    hit_cnt <= 12'd0;
-                    hit_out <= cd4006[0] ^ phi4;
+            if (l0_trig[1:1]) begin
+                hit1_env <= 20'hDFFFF;
+            end else if (hit1_env != 20'd0) begin
+                hit1_env <= hit1_env - 20'd1;
+                if (hit1_cnt >= 12'd1600) begin
+                    hit1_cnt <= 12'd0;
+                    hit1_out <= cd4006[0] ^ phi4;
                 end else begin
-                    hit_cnt <= hit_cnt + 12'd1;
+                    hit1_cnt <= hit1_cnt + 12'd1;
                 end
             end else begin
-                hit_out <= 1'b0;
+                hit1_out <= 1'b0;
             end
         end
     end
 
-    // Pin 2 / Pin 7 (IC9 NE555 VCO + Phi4-Modulation): Sinkflug / UFO-Heulen
+    // 2b. Pin 3 (CD4013 Teiler + Rauschen): Hit (outlatch0[2])
+    reg [20:0] hit2_env;
+    reg [12:0] hit2_cnt;
+    reg        hit2_out;
+
+    always @(posedge clk_cpu or negedge rst_n) begin
+        if (!rst_n) begin
+            hit2_env <= 21'd0;
+            hit2_cnt <= 13'd0;
+            hit2_out <= 1'b0;
+        end else begin
+            if (l0_trig[2:2]) begin
+                hit2_env <= 21'h17FFFF;
+            end else if (hit2_env != 21'd0) begin
+                hit2_env <= hit2_env - 21'd1;
+                if (hit2_cnt >= 13'd2400) begin
+                    hit2_cnt <= 13'd0;
+                    hit2_out <= cd4006[2] ^ phi2;
+                end else begin
+                    hit2_cnt <= hit2_cnt + 13'd1;
+                end
+            end else begin
+                hit2_out <= 1'b0;
+            end
+        end
+    end
+
+
+    // 3. Pin 2 / Pin 7 (IC9 NE555 VCO + Phi4): UFO-Soucer
     reg [19:0] desc_env;
     reg [15:0] desc_cnt;
     reg        desc_out;
@@ -133,7 +159,8 @@ module ZeroHour_audio (
             end
         end
     end
-    // Pin 8 / Pin 4 (IC12 NE555 + Red Clash 0x3800 Timer): Schildtreffer / Beep
+
+    // 4. Pin 8 / Pin 4 (IC12 NE555 + Red Clash 0x3800 Timer): Shield Hit / Beep
     reg [18:0] beep_env;
     reg [15:0] beep_cnt;
     reg        beep_out;
@@ -146,15 +173,15 @@ module ZeroHour_audio (
             beep_cnt <= 16'd0;
             beep_out <= 1'b0;
         end else begin
-            if (core_mod && outlatch0[4:4]) begin
-                beep_env <= 19'd120000;
-            end else if (l0_trig[4:4]) begin
-                beep_env <= 19'd180000;
+            if (l0_trig[4:4]) begin
+                beep_env <= core_mod ? 19'd260000 : 19'd180000;
                 beep_cnt <= 16'd0;
+            end else if (core_mod && outlatch0[4:4] && (beep_env < 19'd80000)) begin
+                beep_env <= 19'd80000;
             end
 
             if (beep_env != 19'd0) begin
-                if (!(core_mod && outlatch0[4:4])) beep_env <= beep_env - 19'd1;
+                beep_env <= beep_env - 19'd1;
                 if (beep_cnt >= (core_mod ? rc_period : sh_period)) begin
                     beep_cnt <= 16'd0;
                     beep_out <= ~beep_out;
@@ -167,24 +194,24 @@ module ZeroHour_audio (
         end
     end
 
-    // Große Spieler-Explosion (CD4006 Rauschen + Phi12/Phi4 Niederfrequenz-Grollen + langer Decay)
-    reg [21:0] die_env;
+    // 5. Große Spieler-Explosion (CD4006 Rauschen + Phi12 Big/Player Hit)
+    reg [22:0] die_env;
     reg [13:0] die_cnt;
     reg        die_out;
 
     always @(posedge clk_cpu or negedge rst_n) begin
         if (!rst_n) begin
-            die_env <= 22'd0;
+            die_env <= 23'd0;
             die_cnt <= 14'd0;
             die_out <= 1'b0;
         end else begin
             if (l0_trig[5:5]) begin
-                die_env <= 22'h3FFFFF;
-            end else if (die_env != 22'd0) begin
-                die_env <= die_env - 22'd1;
+                die_env <= 23'h5FFFFF;
+            end else if (die_env != 23'd0) begin
+                die_env <= die_env - 23'd1;
                 if (die_cnt >= 14'd4500) begin
                     die_cnt <= 14'd0;
-                    die_out <= (cd4006[0] ^ phi12) & (cd4006[5] | phi4);
+                    die_out <= cd4006[0] ^ phi12;
                 end else begin
                     die_cnt <= die_cnt + 14'd1;
                 end
@@ -194,7 +221,8 @@ module ZeroHour_audio (
         end
     end
 
-    // Pin 5 (IC8 NE555 + Phi2-Modulation): Gegnerschuss
+
+    // 6. Pin 5 (IC8 NE555 + Phi2): Enemy Fire
     reg [17:0] efire_env;
     reg [13:0] efire_cnt;
     reg        efire_out;
@@ -221,7 +249,7 @@ module ZeroHour_audio (
         end
     end
 
-    // Pin 11 (IC8 NE555): Bonus-Warnung
+    // 7. Pin 11 (IC8 NE555): Bonus-Warning
     reg [17:0] warn_env;
     reg [12:0] warn_cnt;
     reg        warn_out;
@@ -248,7 +276,7 @@ module ZeroHour_audio (
         end
     end
 
-    // Pin 13 (IC8 NE555 + C24 10uF): Münzeinwurf Zweiklang
+    // 8. Pin 13 (IC8 NE555 + C24 10uF): Coin Sound
     reg [19:0] coin_env;
     reg [12:0] coin_cnt;
     reg        coin_out;
@@ -276,7 +304,7 @@ module ZeroHour_audio (
         end
     end
 
-    // Pin 6 (IC6 LM3900 + CD4006 + CD4015): Start-Triebwerk
+    // 9. Pin 6 (IC6 LM3900 + CD4006 + CD4015): Start-Engine - OK
     reg [12:0] thrust_cnt;
     reg        thrust_out;
     always @(posedge clk_cpu or negedge rst_n) begin
@@ -295,33 +323,31 @@ module ZeroHour_audio (
         end
     end
 
-    // Summierverstärker gewichtet nach den Widerständen R77..R87 im Schaltplan:
-    // R87 (100k) DAC, R79 (51k) Hit/Explosion, R78/R82 (100k) Thrust/Beep, R77/R80/R81/R83/R85/R86 (200k)
-    wire [5:0] ch_dac    = dac_bit    ? 6'd48                    : 6'd0; // R87 (100k)
-    wire [5:0] ch_shoot  = shoot_out  ? {1'b0, shoot_env[18:14]} : 6'd0; // R83 (200k)
-    wire [5:0] ch_hit    = hit_out    ? hit_env[19:14]           : 6'd0; // R79 (51k -> kräftig)
-    wire [5:0] ch_desc   = desc_out   ? {1'b0, desc_env[19:15]}  : 6'd0; // R80/R81 (200k)
-    wire [5:0] ch_beep   = beep_out   ? {1'b0, beep_env[18:14]}  : 6'd0; // R82 (100k)
-    wire [5:0] ch_die    = die_out    ? die_env[21:16]           : 6'd0; // R79 (51k -> kräftig)
-    wire [5:0] ch_efire  = efire_out  ? {2'b0, efire_env[17:14]} : 6'd0; // R85 (200k)
-    wire [5:0] ch_warn   = warn_out   ? {2'b0, warn_env[17:14]}  : 6'd0; // R86 (200k)
-    wire [5:0] ch_coin   = coin_out   ? {1'b0, coin_env[19:15]}  : 6'd0; // R86 (200k)
-    wire [5:0] ch_thrust = thrust_out ? 6'd42                    : 6'd0; // R78 (100k)
+    // (R77..R87)
+    // sound_on (outlatch1[2]) mutes only Game-Effekts, not DAC (Jingles) & Coin!
+    wire [5:0] ch_dac    = dac_bit                 ? 6'd48                    : 6'd0;
+    wire [5:0] ch_coin   = coin_out                ? {1'b0, coin_env[19:15]}  : 6'd0;
+    wire [5:0] ch_shoot  = (sound_on && shoot_out) ? {1'b0, shoot_env[18:14]} : 6'd0;
+    wire [5:0] ch_hit1   = (sound_on && hit1_out)  ? hit1_env[19:14]          : 6'd0;
+    wire [5:0] ch_hit2   = (sound_on && hit2_out)  ? hit2_env[20:15]          : 6'd0;
+    wire [5:0] ch_desc   = (sound_on && desc_out)  ? {1'b0, desc_env[19:15]}  : 6'd0;
+    wire [5:0] ch_beep   = (sound_on && beep_out)  ? {1'b0, beep_env[18:14]}  : 6'd0;
+    wire [5:0] ch_die    = (sound_on && die_out)   ? die_env[22:17]           : 6'd0;
+    wire [5:0] ch_efire  = (sound_on && efire_out) ? {2'b0, efire_env[17:14]} : 6'd0;
+    wire [5:0] ch_warn   = (sound_on && warn_out)  ? {2'b0, warn_env[17:14]}  : 6'd0;
+    wire [5:0] ch_thrust = thrust_out              ? 6'd42                    : 6'd0;
 
-    wire [8:0] raw_sum   = {3'd0, ch_dac}   + {3'd0, ch_shoot} + {3'd0, ch_hit}  +
-                           {3'd0, ch_desc}  + {3'd0, ch_beep}  + {3'd0, ch_die}  +
-                           {3'd0, ch_efire} + {3'd0, ch_warn}  + {3'd0, ch_coin} +
-                           {3'd0, ch_thrust};
+    wire [8:0] raw_sum   = {3'd0, ch_dac}   + {3'd0, ch_coin}  + {3'd0, ch_shoot} +
+                           {3'd0, ch_hit1}  + {3'd0, ch_hit2}  + {3'd0, ch_desc}  +
+                           {3'd0, ch_beep}  + {3'd0, ch_die}   + {3'd0, ch_efire} +
+                           {3'd0, ch_warn}  + {3'd0, ch_thrust};
 
     wire [7:0] clamped_sum = (raw_sum > 9'd255) ? 8'd255 : raw_sum[7:0];
 
-    // Ausgangs-Operationsverstärker (IC4 LM324 + R76 1k + C26 Tiefpass)
+    // Output Op Amp (IC4 LM324 + R76 1k + C26 Tiefpass)
     reg [11:0] lp_acc;
     always @(posedge clk_cpu or negedge rst_n) begin
         if (!rst_n) begin
-            lp_acc    <= 12'd0;
-            audio_out <= 8'd0;
-        end else if (!sound_on) begin
             lp_acc    <= 12'd0;
             audio_out <= 8'd0;
         end else begin

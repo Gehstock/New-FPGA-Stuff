@@ -39,15 +39,14 @@ module ZeroHour_video (
         else        ce_pix <= ~ce_pix;
     end
 
-    reg [8:0] h_cnt;
-    reg [8:0] v_cnt;
+    reg [8:0] h_cnt, v_cnt;
 
     always @(posedge clk_vid or negedge rst_n) begin
         if (!rst_n) begin
             h_cnt <= 9'd0;
             v_cnt <= 9'd0;
         end else if (ce_pix) begin
-            if (h_cnt == 9'd311) begin
+            if (h_cnt == 9'd327) begin
                 h_cnt <= 9'd0;
                 if (v_cnt == 9'd261) v_cnt <= 9'd0;
                 else                 v_cnt <= v_cnt + 9'd1;
@@ -57,7 +56,7 @@ module ZeroHour_video (
         end
     end
 
-    wire hblank = (h_cnt < 9'd8) || (h_cnt >= 9'd248);
+     wire hblank = (h_cnt < 9'd8) || (h_cnt >= 9'd264);
     wire vblank = (v_cnt < 9'd32) || (v_cnt >= 9'd224);
     assign vblank_o = vblank;
 
@@ -65,7 +64,7 @@ module ZeroHour_video (
         if (ce_pix) begin
             video_hb <= hblank;
             video_vb <= vblank;
-            video_hs <= (h_cnt >= 9'd264) && (h_cnt < 9'd288);
+            video_hs <= (h_cnt >= 9'd280) && (h_cnt < 9'd304);
             video_vs <= (v_cnt >= 9'd236) && (v_cnt < 9'd240);
         end
     end
@@ -97,16 +96,16 @@ module ZeroHour_video (
     reg [7:0] bullet_x_attr [0:31];
     reg [7:0] bullet_y_pos  [0:31];
     reg [6:0] bul_fetch_cnt;
-    wire      bul_fetching = (h_cnt >= 9'd246) && (h_cnt <= 9'd310);
+    wire bul_fetching = (h_cnt >= 9'd264) && (h_cnt <= 9'd327);
 
     always @(posedge clk_vid or negedge rst_n) begin
         if (!rst_n) begin
             bul_fetch_cnt <= 7'd64;
         end else if (ce_pix) begin
-            if (h_cnt == 9'd246) begin
+            if (h_cnt == 9'd264) begin
                 bul_fetch_cnt <= 7'd0;
             end else if (bul_fetch_cnt < 7'd64) begin
-                if (bul_fetch_cnt[0:0] == 1'b0)
+                if (bul_fetch_cnt[0] == 1'b0)
                     bullet_x_attr[bul_fetch_cnt[5:1]] <= vram_data;
                 else
                     bullet_y_pos[bul_fetch_cnt[5:1]]  <= vram_data;
@@ -142,7 +141,7 @@ module ZeroHour_video (
 
             if ((b_dy < 8'd2) && (b_dx < {5'd0, b_w})) begin
                 bullet_hit = 1'b1;
-                bullet_pen = {bullet_x_attr[b_i][7:7], 4'd5};
+                bullet_pen = {bullet_x_attr[b_i][7], 4'd5};
             end
         end
     end
@@ -151,7 +150,7 @@ module ZeroHour_video (
     wire [1:0] tile_pix;
     wire [2:0] tile_color;
 
-    assign vram_addr = bul_fetching ? {4'd0, bul_fetch_cnt[0:0], bul_fetch_cnt[5:1]} : tile_vram_addr;
+    assign vram_addr = bul_fetching ? {4'd0, bul_fetch_cnt[0], bul_fetch_cnt[5:1]} : tile_vram_addr;
 
 
     ZeroHour_tile u_tile (
@@ -214,7 +213,7 @@ module ZeroHour_video (
     wire [4:0] sp_clut_idx  = {sp_pix_out[4:2], sp_pix_out[1:0]};
     wire [7:0] sp_clut_byte = core_mod ? prom_rc_clut[sp_clut_idx] : prom_zh_clut[sp_clut_idx];
     wire [3:0] sp_nibble    = sp_pix_out[5:5] ? sp_clut_byte[7:4] : sp_clut_byte[3:0];
-    wire [4:0] sp_pal_idx   = {1'b0, sp_nibble[0:0], sp_nibble[1:1], sp_nibble[2:2], sp_nibble[3:3]};
+    wire [4:0] sp_pal_idx   = {1'b0, sp_nibble[0], sp_nibble[1], sp_nibble[2], sp_nibble[3]};
 
     wire [4:0] tile_pal_idx = {tile_pix[1:0], tile_color[2:0]};
 
@@ -252,13 +251,13 @@ module ZeroHour_video (
         end
     endfunction
 
-    wire [4:0] prom_r = res_to_5bit(prom_rgb[5:5], prom_rgb[0:0]);
-    wire [4:0] prom_g = res_to_5bit(prom_rgb[6:6], prom_rgb[2:2]);
-    wire [4:0] prom_b = res_to_5bit(prom_rgb[7:7], prom_rgb[4:4]);
+    wire [4:0] prom_r = res_to_5bit(prom_rgb[5], prom_rgb[0]);
+    wire [4:0] prom_g = res_to_5bit(prom_rgb[6], prom_rgb[2]);
+    wire [4:0] prom_b = res_to_5bit(prom_rgb[7], prom_rgb[4]);
 
-    wire [4:0] star_r = res_to_5bit(1'b0,            star_color[0:0]);
-    wire [4:0] star_g = res_to_5bit(star_color[2:2], star_color[1:1]);
-    wire [4:0] star_b = res_to_5bit(star_color[4:4], star_color[3:3]);
+    wire [4:0] star_r = res_to_5bit(1'b0,          star_color[0]);
+    wire [4:0] star_g = res_to_5bit(star_color[2], star_color[1]);
+    wire [4:0] star_b = res_to_5bit(star_color[4], star_color[3]);
 
     always @(posedge clk_vid or negedge rst_n) begin
         if (!rst_n) begin

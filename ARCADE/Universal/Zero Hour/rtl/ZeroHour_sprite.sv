@@ -34,7 +34,7 @@ module ZeroHour_sprite (
 
     reg [5:0] line_buf [0:511];
 
-    wire       buf_sel = v_cnt[0:0];
+    wire       buf_sel = v_cnt[0];
     wire [7:0] vis_x   = h_cnt[7:0] - 8'd8;
     wire [7:0] rd_x    = flip_screen ? ~vis_x : vis_x;
 
@@ -58,18 +58,18 @@ module ZeroHour_sprite (
                           (sp_size == 2'd3) ? 5'd24 : 5'd0;
     wire [4:0] sp_h     = sp_w;
 
-    wire       y_hit    = b0[7:7] && (sp_size != 2'd0) && (dy < {3'd0, sp_h});
-    wire [3:0] sp_col   = {b2[5:5], b2[2:0]};
+    wire       y_hit    = b0[7] && (sp_size != 2'd0) && (dy < {3'd0, sp_h});
+    wire [3:0] sp_col   = {b2[5], b2[2:0]};
 
     // 8x8 Sprites
     wire [8:0]  code8   = {gfxbank, b1[7:0]};
-    wire [12:0] raw8    = {code8, 3'd7 - dy[2:0], draw_x[2:2]};
-    wire [12:0] addr8   = {raw8[12:6], raw8[3:1], raw8[5:4], raw8[0:0]};
+    wire [12:0] raw8    = {code8, 3'd7 - dy[2:0], draw_x[2]};
+    wire [12:0] addr8   = {raw8[12:6], raw8[3:1], raw8[5:4], raw8[0]};
 
     // 16x16 Sprites
     wire [4:0]  code16  = {gfxbank, b1[7:4]};
-    wire [4:0]  row16   = dy[3:3] ? (5'd7 - {2'd0, dy[2:0]}) : (5'd23 - {2'd0, dy[2:0]});
-    wire [12:0] addr16  = {code16, 8'd0} + {5'd0, row16, 3'd0} + (draw_x[3:3] ? 13'd70 : 13'd6) + {12'd0, draw_x[2:2]};
+    wire [4:0]  row16   = dy[3] ? (5'd7 - {2'd0, dy[2:0]}) : (5'd23 - {2'd0, dy[2:0]});
+    wire [12:0] addr16  = {code16, 8'd0} + {5'd0, row16, 3'd0} + (draw_x[3] ? 13'd70 : 13'd6) + {12'd0, draw_x[2]};
 
     // 24x24 Sprites
     wire [4:0]  code24  = {gfxbank, b1[7:4]};
@@ -80,12 +80,12 @@ module ZeroHour_sprite (
 
     // 16x16bis Sprites
     wire [5:0]  code16b = {gfxbank, b1[7:3]};
-    wire [3:0]  row16b  = dy[3:3] ? (4'd7 - {1'd0, dy[2:0]}) : (4'd15 - {1'd0, dy[2:0]});
+    wire [3:0]  row16b  = dy[3] ? (4'd7 - {1'd0, dy[2:0]}) : (4'd15 - {1'd0, dy[2:0]});
     wire [12:0] addr16b = {code16b, 7'd0} + {6'd0, row16b, 3'd0}
                         + (b1[1:1] ? 13'd4 : 13'd0)
                         + {11'd0, draw_x[3:2]};
     wire [12:0] raw_byte_addr = (sp_size == 2'd1) ? addr8 :
-                                (sp_size == 2'd2) ? (b0[5:5] ? addr16b : addr16) :
+                                (sp_size == 2'd2) ? (b0[5] ? addr16b : addr16) :
                                                     addr24;
 
     reg [7:0] cur_byte;

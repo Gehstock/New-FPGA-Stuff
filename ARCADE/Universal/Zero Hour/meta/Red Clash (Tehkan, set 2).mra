@@ -1,0 +1,51 @@
+<misterromdescription>
+    <name>Red Clash (Tehkan, set 2)</name>
+    <mameversion>0260</mameversion>
+    <setname>redclashta</setname>
+    <mratimestamp>20261206000000</mratimestamp>
+    <year>1981</year>
+    <manufacturer>Kaneko (Tehkan license)</manufacturer>
+    <category>Space / Shooter</category>
+    <rbf>zerohour</rbf>
+
+    <buttons names="Fire,Start 1P,Start 2P,Coin 1,Coin 2" default="A,Start,Select,R1,L1"/>
+    <switches default="37,FF">
+        <!-- DSW1 (Byte 0 -> MiSTer Bits 5-12) -->
+        <dip bits="5,6"   name="Difficulty" ids="Hardest,Hard,Medium,Easy" default="3"/>
+        <dip bits="7"     name="Bonus Life" ids="Once (10000),Every 10000" default="1"/>
+        <dip bits="8"     name="Cabinet"    ids="Upright,Cocktail" default="0"/>
+        <dip bits="9,10"  name="High Score" ids="0,10000,8000,5000" default="3"/>
+        <dip bits="11,12" name="Lives"      ids="1,7,5,3" default="3"/>
+
+        <!-- DSW2 (Byte 1 -> MiSTer Bits 13-20) -->
+        <dip bits="13,16" name="Coin A"     ids="1C_9C,1C_8C,1C_7C,1C_6C,6C_1C,5C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C" default="15"/>
+        <dip bits="17,20" name="Coin B"     ids="1C_9C,1C_8C,1C_7C,1C_6C,6C_1C,5C_1C,4C_1C,3C_2C,3C_1C,2C_3C,2C_1C,1C_5C,1C_4C,1C_3C,1C_2C,1C_1C" default="15"/>
+    </switches>
+
+    <!-- Haupt-ROMs + PROMs (ioctl_index = 0) -->
+    <rom index="0" zip="redclash.zip|redclashta.zip" md5="none">
+        <!-- 0x0000 - 0x2FFF: maincpu (12 KB, 3x 4 KB ROMs) -->
+        <part name="rc1.11c" crc="5b62ff5a"/>
+        <part name="rc3.7c"  crc="409c4ee7"/>
+        <part name="rc2.9c"  crc="5f215c9a"/>
+
+        <!-- 0x3000 - 0x37FF: gfx1 Tile-ROM (2 KB) -->
+        <part name="rc6.12a" crc="da9bbcc2"/>
+
+        <!-- 0x3800 - 0x57FF: gfx2 Sprite-ROMs (8 KB) -->
+        <part name="rc4.3e" crc="64ca8b63" offset="0x0000" length="0x0800"/>
+        <part name="rc5.3d" crc="fce610a2" offset="0x0000" length="0x0800"/>
+        <part name="rc4.3e" crc="64ca8b63" offset="0x0800" length="0x0800"/>
+        <part name="rc5.3d" crc="fce610a2" offset="0x0800" length="0x0800"/>
+
+        <!-- 0x5800 - 0x585F: Color PROMs (96 Byte) -->
+        <part name="1.12f" crc="43989681"/>
+        <part name="2.4a"  crc="9adabf46"/>
+        <part name="3.11e" crc="27fa3a50"/>
+    </rom>
+
+    <!-- Core-Mode (ioctl_index = 1: 0x00 = Zero Hour, 0x01 = Red Clash) -->
+    <rom index="1">
+        <part>01</part>
+    </rom>
+</misterromdescription>
