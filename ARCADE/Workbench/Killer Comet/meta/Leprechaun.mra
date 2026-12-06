@@ -1,0 +1,37 @@
+<misterromdescription>
+	<name>Leprechaun</name>
+	<mameversion>0260</mameversion>
+	<setname>leprechn</setname>
+	<year>1982</year>
+	<manufacturer>Pacific Polytechnical Corp.</manufacturer>
+	<category>Maze</category>
+	<rbf>KILLCOM</rbf>
+
+	<buttons names="Start 1P,Start 2P,Coin 1,Coin 2" default="Start,Select,R1,L1"/>
+
+	<switches>
+		<dip bits="5,8"   name="Coin B / Max Credits" ids="1C/7C (40 Max),1C/5C (40 Max),1C/7C (30 Max),1C/5C (30 Max),1C/7C (40 Max),1C/5C (40 Max),1C/7C (30 Max),1C/5C (30 Max),1C/6C (20 Max),1C/1C (20 Max),1C/6C (10 Max),1C/1C (10 Max),1C/6C (20 Max),1C/1C (20 Max),1C/6C (10 Max),1C/1C (10 Max)" default="15"/>
+		<dip bits="9"     name="Free Play"   ids="On,Off" default="1"/>
+		<dip bits="10"    name="Cabinet"     ids="Cocktail,Upright" default="1"/>
+		<dip bits="11,12" name="Coin A"      ids="1C/4C,1C/2C,1C/3C,1C/1C" default="3"/>
+		<dip bits="13"    name="Demo Sounds" ids="On,Off" default="0"/>
+		<dip bits="14,15" name="Unused"      ids="0,1,2,Off" default="3"/>
+		<dip bits="16"    name="Lives"       ids="4,3" default="1"/>
+		<dip bits="17,18" name="Unused 2"    ids="0,1,2,Off" default="3"/>
+		<dip bits="19,20" name="Bonus Life"  ids="90000,30000,60000,None" default="1"/>
+	</switches>
+
+	<rom index="0" zip="leprechn.zip" md5="none">
+		<part name="1.u13" crc="2c4a46ca"/>
+		<part name="2.u14" crc="6ed26b3e"/>
+		<part name="3.u15" crc="b5f79fd8"/>
+		<part name="4.u16" crc="6c12a065"/>
+		<part name="5.u17" crc="21ddb539"/>
+		<part name="6.u18" crc="03c34dce"/>
+		<part name="7.u19" crc="7e06d56d"/>
+		<part name="8.u20" crc="097ede60"/>
+		<part name="lepsound" crc="6651e294"/>
+	</rom>
+
+	<rom index="1"><part>01</part></rom>
+</misterromdescription>

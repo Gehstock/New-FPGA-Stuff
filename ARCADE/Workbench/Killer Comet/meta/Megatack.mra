@@ -1,0 +1,40 @@
+<misterromdescription>
+	<name>Megatack</name>
+	<mameversion>0260</mameversion>
+	<setname>megatack</setname>
+	<year>1980</year>
+	<manufacturer>Centuri (Game Plan license)</manufacturer>
+	<category>Space / Shooter</category>
+	<rbf>KILLCOM</rbf>
+
+	<buttons names="Fire,Start 1P,Start 2P,Coin 1,Coin 2,Coin 3" default="A,Start,Select,R1,L1,R2"/>
+
+	<switches>
+		<dip bits="5,6"   name="Coinage P1/P2"       ids="Free Play,2C/4C,2C/3C,1C/2C" default="3"/>
+		<dip bits="7"     name="Unused"              ids="On,Off" default="1"/>
+		<dip bits="8"     name="Lives"               ids="4,3" default="1"/>
+		<dip bits="9,12"  name="Unused 2"            ids="0,Off" default="15"/>
+		<dip bits="13,15" name="Bonus Life"          ids="90000,80000,70000,60000,50000,40000,30000,20000" default="7"/>
+		<dip bits="16"    name="Unused 3"            ids="On,Off" default="1"/>
+		<dip bits="17"    name="Monitor View"        ids="Mirror,Direct" default="1"/>
+		<dip bits="18"    name="Monitor Orientation" ids="Vertical,Horizontal" default="1"/>
+		<dip bits="19"    name="Flip Screen"         ids="On,Off" default="1"/>
+		<dip bits="20"    name="Cabinet"             ids="Cocktail,Upright" default="1"/>
+	</switches>
+
+	<rom index="0" zip="megatack.zip" md5="none">
+		<part repeat="0x4000">FF</part>
+		<part name="megattac.e2" crc="33fa5104"/>
+		<part name="megattac.f2" crc="af5e96b1"/>
+		<part name="megattac.g2" crc="670103ea"/>
+		<part name="megattac.j2" crc="4573b798"/>
+		<part name="megattac.j1" crc="3b1d01a1"/>
+		<part name="megattac.g1" crc="eed75ef4"/>
+		<part name="megattac.f1" crc="c93a8ed4"/>
+		<part name="megattac.e1" crc="d9996b9f"/>
+		<part name="megatsnd.e1" crc="0c186bdb"/>
+		<part name="megatsnd.e1" crc="0c186bdb"/>
+	</rom>
+
+	<rom index="1"><part>05</part></rom>
+</misterromdescription>

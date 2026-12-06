@@ -1,0 +1,49 @@
+<misterromdescription>
+	<name>Kaos</name>
+	<mameversion>0260</mameversion>
+	<setname>kaos</setname>
+	<year>1981</year>
+	<manufacturer>Game Plan</manufacturer>
+	<category>Platform</category>
+	<rbf>KILLCOM</rbf>
+
+	<buttons names="Jump,Fire,Start 1P,Start 2P,Coin 1,Coin 2,Coin 3" default="A,B,Start,Select,R1,L1,R2"/>
+	<switches>
+		<dip bits="5,6"   name="Coinage P1/P2"       ids="Free Play,2C/4C,2C/3C,1C/2C" default="3"/>
+		<dip bits="7"     name="Unused"              ids="On,Off" default="1"/>
+		<dip bits="8"     name="Lives"               ids="4,3" default="1"/>
+		<dip bits="9,12"  name="Unused 2"            ids="0,Off" default="15"/>
+		<dip bits="13,15" name="Bonus Life"          ids="90000,80000,70000,60000,50000,40000,30000,20000" default="7"/>
+		<dip bits="16"    name="Unused 3"            ids="On,Off" default="1"/>
+		<dip bits="17"    name="Monitor View"        ids="Mirror,Direct" default="1"/>
+		<dip bits="18"    name="Monitor Orientation" ids="Vertical,Horizontal" default="0"/>
+		<dip bits="19"    name="Flip Screen"         ids="On,Off" default="1"/>
+		<dip bits="20"    name="Cabinet"             ids="Cocktail,Upright" default="1"/>
+	</switches>
+
+	<rom index="0" zip="kaos.zip" md5="none">
+		<!-- 0x8000 - 0x8FFF (Offset 0x0000 - 0x0FFF): unbenutzt -->
+		<part repeat="0x1000">FF</part>
+		<!-- 0x9000 - 0xBFFF (Offset 0x1000 - 0x3FFF): erste 2KB jeder ROM -->
+		<part name="kaosab.g2" crc="b23d858f" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.j2" crc="4861e5dc" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.j1" crc="e055db3f" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.g1" crc="35d7c467" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.f1" crc="995b9260" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.e1" crc="3da5202a" offset="0x0000" length="0x0800"/>
+		<!-- 0xC000 - 0xCFFF (Offset 0x4000 - 0x4FFF): unbenutzt -->
+		<part repeat="0x1000">FF</part>
+		<!-- 0xD000 - 0xFFFF (Offset 0x5000 - 0x7FFF): zweite 2KB jeder ROM (ROM_CONTINUE) -->
+		<part name="kaosab.g2" crc="b23d858f" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.j2" crc="4861e5dc" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.j1" crc="e055db3f" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.g1" crc="35d7c467" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.f1" crc="995b9260" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.e1" crc="3da5202a" offset="0x0800" length="0x0800"/>
+		<!-- 0x8000 - 0x8FFF im Download: Audio-ROM -->
+		<part name="kaossnd.e1" crc="ab23d52a"/>
+		<part name="kaossnd.e1" crc="ab23d52a"/>
+	</rom>
+
+	<rom index="1"><part>04</part></rom>
+</misterromdescription>

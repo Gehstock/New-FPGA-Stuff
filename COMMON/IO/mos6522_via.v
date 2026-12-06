@@ -42,10 +42,11 @@ module mos6522_via (
     reg [7:0] m_ddr_a, m_ddr_b;
     reg [7:0] m_latch_a, m_latch_b;
     reg [7:0] m_t1ll, m_t1lh;
-    reg [7:0] m_t2ll, m_t2lh;
+    reg [7:0] m_t2ll;
     reg [7:0] m_t1cl, m_t1ch;
     reg [7:0] m_t2cl, m_t2ch;
-    reg [7:0] m_sr, m_pcr, m_acr, m_ifr, m_ier;
+    reg [7:0] m_sr, m_pcr, m_acr;
+    reg [6:0] m_ifr, m_ier;
 
     reg m_t1_active, m_t2_active, m_t1_pb7;
     reg [4:0] m_shift_counter;
@@ -80,16 +81,17 @@ module mos6522_via (
     wire cb2_pulse_out = ((m_pcr & 8'hE0) == 8'hA0);
     wire cb2_auto_hs   = ((m_pcr & 8'hC0) == 8'h80);
 
-    wire [7:0] input_pa = (m_out_a | ~m_ddr_a) & pa_in;
+    // Fix 3: Exakte 6522 Port-A/B-Input-Formel
+    wire [7:0] input_pa     = (m_out_a & m_ddr_a) | (pa_in & ~m_ddr_a);
     wire [7:0] input_pb_raw = (m_out_b & m_ddr_b) | (pb_in & ~m_ddr_b);
-    wire [7:0] input_pb = t1_set_pb7 ? ((input_pb_raw & 8'h7F) | {m_t1_pb7, 7'h00}) : input_pb_raw;
+    wire [7:0] input_pb     = t1_set_pb7 ? ((input_pb_raw & 8'h7F) | {m_t1_pb7, 7'h00}) : input_pb_raw;
 
     assign pa_out = (m_out_a & m_ddr_a) | ~m_ddr_a;
     assign pb_out = t1_set_pb7 ? ((m_out_b & m_ddr_b & 8'h7F) | (~m_ddr_b & 8'h7F) | {m_t1_pb7, 7'h00})
                                : ((m_out_b & m_ddr_b) | ~m_ddr_b);
 
-    wire master_irq = |(m_ier[6:0] & m_ifr[6:0]);
-    assign irq_n = master_irq ? 1'b0 : 1'bZ;
+    wire master_irq = |(m_ier & m_ifr);
+    assign irq_n = master_irq ? 1'b0 : 1'b1;
 
     reg ca1_d, ca2_d, cb1_d, cb2_d, pb6_d;
     always @(posedge clk) begin
@@ -100,10 +102,10 @@ module mos6522_via (
         pb6_d <= pb_in[6];
     end
 
-    wire ca1_edge = m_pcr[0] ? (ca1_in && !ca1_d) : (!ca1_in && ca1_d);
-    wire ca2_edge = ((m_pcr & 8'h0C) == 8'h04) ? (ca2_in && !ca2_d) : (!ca2_in && ca2_d);
-    wire cb1_edge = m_pcr[4] ? (cb1_in && !cb1_d) : (!cb1_in && cb1_d);
-    wire cb2_edge = ((m_pcr & 8'hC0) == 8'h40) ? (cb2_in && !cb2_d) : (!cb2_in && cb2_d);
+    wire ca1_edge    = m_pcr[0] ? (ca1_in && !ca1_d) : (!ca1_in && ca1_d);
+    wire ca2_edge    = ((m_pcr & 8'h0C) == 8'h04) ? (ca2_in && !ca2_d) : (!ca2_in && ca2_d);
+    wire cb1_edge    = m_pcr[4] ? (cb1_in && !cb1_d) : (!cb1_in && cb1_d);
+    wire cb2_edge    = ((m_pcr & 8'hC0) == 8'h40) ? (cb2_in && !cb2_d) : (!cb2_in && cb2_d);
     wire pb6_falling = (!pb_in[6] && pb6_d);
 
     reg [3:0] shift_clk_div;
@@ -136,12 +138,11 @@ module mos6522_via (
             m_sr            <= 8'h00;
             m_pcr           <= 8'h00;
             m_acr           <= 8'h00;
-            m_ifr           <= 8'h00;
-            m_ier           <= 8'h00;
+            m_ifr           <= 7'h00;
+            m_ier           <= 7'h00;
             m_t1ll          <= 8'hF3;
             m_t1lh          <= 8'hB5;
             m_t2ll          <= 8'hFF;
-            m_t2lh          <= 8'hFF;
             m_t1cl          <= 8'hFF;
             m_t1ch          <= 8'hFF;
             m_t2cl          <= 8'hFF;
@@ -158,23 +159,47 @@ module mos6522_via (
             shift_irq_delay <= 2'd0;
             dout            <= 8'h00;
         end else begin
+            // Fix 2: Latch nur bei noch nicht gesetztem IFR überschreiben
             if (ca1_edge) begin
+                if (pa_latch_en && !m_ifr[1]) m_latch_a <= input_pa;
                 m_ifr[1] <= 1'b1;
-                if (pa_latch_en) m_latch_a <= input_pa;
                 if (ca2_auto_hs && !ca2_pulse_out) m_out_ca2 <= 1'b1;
             end
             if (ca2_edge && ca2_input) begin
                 m_ifr[0] <= 1'b1;
             end
             if (cb1_edge) begin
+                if (pb_latch_en && !m_ifr[4]) m_latch_b <= input_pb;
                 m_ifr[4] <= 1'b1;
-                if (pb_latch_en) m_latch_b <= input_pb;
                 if (cb2_auto_hs && !cb2_pulse_out) m_out_cb2 <= 1'b1;
             end
             if (cb2_edge && cb2_input) begin
                 m_ifr[3] <= 1'b1;
             end
 
+            // Datenbus-Ausgabe sofort für T65 bereitstellen
+            if (cs && rw) begin
+                case (addr & 4'hF)
+                    VIA_PB:   dout <= (pb_latch_en && m_ifr[4]) ? m_latch_b : input_pb;
+                    VIA_PA:   dout <= (pa_latch_en && m_ifr[1]) ? m_latch_a : input_pa;
+                    VIA_PANH: dout <= (pa_latch_en && m_ifr[1]) ? m_latch_a : input_pa;
+                    VIA_DDRB: dout <= m_ddr_b;
+                    VIA_DDRA: dout <= m_ddr_a;
+                    VIA_T1CL: dout <= m_t1cl;
+                    VIA_T1CH: dout <= m_t1ch;
+                    VIA_T1LL: dout <= m_t1ll;
+                    VIA_T1LH: dout <= m_t1lh;
+                    VIA_T2CL: dout <= m_t2cl;
+                    VIA_T2CH: dout <= m_t2ch;
+                    VIA_SR:   dout <= m_sr;
+                    VIA_ACR:  dout <= m_acr;
+                    VIA_PCR:  dout <= m_pcr;
+                    VIA_IFR:  dout <= {master_irq, m_ifr};
+                    VIA_IER:  dout <= {1'b1, m_ier};
+                endcase
+            end
+
+            // Interne Timer & Bus-Zustandsänderungen 1x pro CPU-Zyklus (clk_en)
             if (clk_en) begin
                 if (ca2_pulse_timer > 2'd0) begin
                     ca2_pulse_timer <= ca2_pulse_timer - 2'd1;
@@ -226,6 +251,95 @@ module mos6522_via (
                         end
                     end
                 end
+
+                if (cs && !rw) begin
+                    case (addr & 4'hF)
+                        VIA_PB: begin
+                            m_out_b  <= din;
+                            m_ifr[4] <= 1'b0;
+                            if (!cb2_ind_irq) m_ifr[3] <= 1'b0;
+                            if (m_out_cb2 && (cb2_pulse_out || cb2_auto_hs)) m_out_cb2 <= 1'b0;
+                            if (cb2_pulse_out) cb2_pulse_timer <= 2'd1;
+                        end
+                        VIA_PA: begin
+                            m_out_a  <= din;
+                            m_ifr[1] <= 1'b0;
+                            if (!ca2_ind_irq) m_ifr[0] <= 1'b0;
+                            if (m_out_ca2 && (ca2_pulse_out || ca2_auto_hs)) m_out_ca2 <= 1'b0;
+                            if (ca2_pulse_out) ca2_pulse_timer <= 2'd1;
+                        end
+                        VIA_PANH: m_out_a <= din;
+                        VIA_DDRB: m_ddr_b <= din;
+                        VIA_DDRA: m_ddr_a <= din;
+                        VIA_T1CL, VIA_T1LL: m_t1ll <= din;
+                        VIA_T1LH: begin
+                            m_t1lh   <= din;
+                            m_ifr[6] <= 1'b0;
+                        end
+                        VIA_T1CH: begin
+                            m_t1ch      <= din;
+                            m_t1lh      <= din;
+                            m_t1cl      <= m_t1ll;
+                            m_ifr[6]    <= 1'b0;
+                            m_t1_pb7    <= 1'b0;
+                            m_t1_active <= 1'b1;
+                        end
+                        VIA_T2CL: m_t2ll <= din;
+                        VIA_T2CH: begin
+                            m_t2ch      <= din;
+                            m_t2cl      <= m_t2ll;
+                            m_ifr[5]    <= 1'b0;
+                            m_t2_active <= 1'b1;
+                        end
+                        VIA_SR: begin
+                            m_sr     <= din;
+                            m_ifr[2] <= 1'b0;
+                            if (!(si_ext_ctrl || so_ext_ctrl)) begin
+                                m_out_cb1 <= 1'b1;
+                                if (!so_t2_rate) m_shift_counter <= 5'h0F;
+                            end else begin
+                                m_shift_counter <= cb1_in ? 5'h0F : 5'h10;
+                            end
+                        end
+                        VIA_ACR: begin
+                            m_acr <= din;
+                            if (din[4:2] == 3'b000) m_shift_counter <= 5'h0F;
+                        end
+                        VIA_PCR: begin
+                            m_pcr <= din;
+                            if ((din & 8'h0C) == 8'h0C) m_out_ca2 <= din[1];
+                            if ((din & 8'hC0) == 8'hC0) m_out_cb2 <= din[5];
+                        end
+                        VIA_IFR: m_ifr <= m_ifr & ~din[6:0];
+                        VIA_IER: m_ier <= din[7] ? (m_ier | din[6:0]) : (m_ier & ~din[6:0]);
+                    endcase
+                end
+
+                if (cs && rw) begin
+                    case (addr & 4'hF)
+                        VIA_PB: begin
+                            m_ifr[4] <= 1'b0;
+                            if (!cb2_ind_irq) m_ifr[3] <= 1'b0;
+                        end
+                        VIA_PA: begin
+                            m_ifr[1] <= 1'b0;
+                            if (!ca2_ind_irq) m_ifr[0] <= 1'b0;
+                            if (m_out_ca2 && (ca2_pulse_out || ca2_auto_hs)) m_out_ca2 <= 1'b0;
+                            if (ca2_pulse_out) ca2_pulse_timer <= 2'd1;
+                        end
+                        VIA_T1CL: m_ifr[6] <= 1'b0;
+                        VIA_T2CL: m_ifr[5] <= 1'b0;
+                        VIA_SR: begin
+                            m_ifr[2] <= 1'b0;
+                            if (!(si_ext_ctrl || so_ext_ctrl)) begin
+                                m_out_cb1       <= 1'b1;
+                                m_shift_counter <= 5'h0F;
+                            end else begin
+                                m_shift_counter <= cb1_in ? 5'h0F : 5'h10;
+                            end
+                        end
+                    endcase
+                end
             end
 
             if (t2_count_pb6 && pb6_falling) begin
@@ -270,115 +384,6 @@ module mos6522_via (
                         m_shift_counter <= {1'b0, (m_shift_counter[3:0] - 4'd1)};
                     end
                 end
-            end
-
-            if (cs && !rw) begin
-                case (addr & 4'hF)
-                    VIA_PB: begin
-                        m_out_b  <= din;
-                        m_ifr[4] <= 1'b0;
-                        if (!cb2_ind_irq) m_ifr[3] <= 1'b0;
-                        if (m_out_cb2 && (cb2_pulse_out || cb2_auto_hs)) m_out_cb2 <= 1'b0;
-                        if (cb2_pulse_out) cb2_pulse_timer <= 2'd2;
-                    end
-                    VIA_PA: begin
-                        m_out_a  <= din;
-                        m_ifr[1] <= 1'b0;
-                        if (!ca2_ind_irq) m_ifr[0] <= 1'b0;
-                        if (m_out_ca2 && (ca2_pulse_out || ca2_auto_hs)) m_out_ca2 <= 1'b0;
-                        if (ca2_pulse_out) ca2_pulse_timer <= 2'd2;
-                    end
-                    VIA_PANH: m_out_a <= din;
-                    VIA_DDRB: m_ddr_b <= din;
-                    VIA_DDRA: m_ddr_a <= din;
-                    VIA_T1CL, VIA_T1LL: m_t1ll <= din;
-                    VIA_T1LH: begin
-                        m_t1lh   <= din;
-                        m_ifr[6] <= 1'b0;
-                    end
-                    VIA_T1CH: begin
-                        m_t1ch      <= din;
-                        m_t1lh      <= din;
-                        m_t1cl      <= m_t1ll;
-                        m_ifr[6]    <= 1'b0;
-                        m_t1_pb7    <= 1'b0;
-                        m_t1_active <= 1'b1;
-                    end
-                    VIA_T2CL: m_t2ll <= din;
-                    VIA_T2CH: begin
-                        m_t2ch      <= din;
-                        m_t2cl      <= m_t2ll;
-                        m_ifr[5]    <= 1'b0;
-                        m_t2_active <= 1'b1;
-                    end
-                    VIA_SR: begin
-                        m_sr     <= din;
-                        m_ifr[2] <= 1'b0;
-                        if (!(si_ext_ctrl || so_ext_ctrl)) begin
-                            m_out_cb1 <= 1'b1;
-                            if (!so_t2_rate) m_shift_counter <= 5'h0F;
-                        end else begin
-                            m_shift_counter <= cb1_in ? 5'h0F : 5'h10;
-                        end
-                    end
-                    VIA_ACR: begin
-                        m_acr <= din;
-                        if (din[4:2] == 3'b000) m_shift_counter <= 5'h0F;
-                    end
-                    VIA_PCR: begin
-                        m_pcr <= din;
-                        if ((din & 8'h0C) == 8'h0C) m_out_ca2 <= din[1];
-                        if ((din & 8'hC0) == 8'hC0) m_out_cb2 <= din[5];
-                    end
-                    VIA_IFR: m_ifr[6:0] <= m_ifr[6:0] & ~din[6:0];
-                    VIA_IER: m_ier[6:0] <= din[7] ? (m_ier[6:0] | din[6:0]) : (m_ier[6:0] & ~din[6:0]);
-                endcase
-            end
-
-            if (cs && rw) begin
-                case (addr & 4'hF)
-                    VIA_PB: begin
-                        dout     <= (pb_latch_en && m_ifr[4]) ? m_latch_b : input_pb;
-                        m_ifr[4] <= 1'b0;
-                        if (!cb2_ind_irq) m_ifr[3] <= 1'b0;
-                    end
-                    VIA_PA: begin
-                        dout     <= (pa_latch_en && m_ifr[1]) ? m_latch_a : input_pa;
-                        m_ifr[1] <= 1'b0;
-                        if (!ca2_ind_irq) m_ifr[0] <= 1'b0;
-                        if (m_out_ca2 && (ca2_pulse_out || ca2_auto_hs)) m_out_ca2 <= 1'b0;
-                        if (ca2_pulse_out) ca2_pulse_timer <= 2'd2;
-                    end
-                    VIA_PANH: dout <= (pa_latch_en && m_ifr[1]) ? m_latch_a : input_pa;
-                    VIA_DDRB: dout <= m_ddr_b;
-                    VIA_DDRA: dout <= m_ddr_a;
-                    VIA_T1CL: begin
-                        dout     <= m_t1cl;
-                        m_ifr[6] <= 1'b0;
-                    end
-                    VIA_T1CH: dout <= m_t1ch;
-                    VIA_T1LL: dout <= m_t1ll;
-                    VIA_T1LH: dout <= m_t1lh;
-                    VIA_T2CL: begin
-                        dout     <= m_t2cl;
-                        m_ifr[5] <= 1'b0;
-                    end
-                    VIA_T2CH: dout <= m_t2ch;
-                    VIA_SR: begin
-                        dout     <= m_sr;
-                        m_ifr[2] <= 1'b0;
-                        if (!(si_ext_ctrl || so_ext_ctrl)) begin
-                            m_out_cb1       <= 1'b1;
-                            m_shift_counter <= 5'h0F;
-                        end else begin
-                            m_shift_counter <= cb1_in ? 5'h0F : 5'h10;
-                        end
-                    end
-                    VIA_ACR: dout <= m_acr;
-                    VIA_PCR: dout <= m_pcr;
-                    VIA_IFR: dout <= {master_irq, m_ifr[6:0]};
-                    VIA_IER: dout <= {1'b1, m_ier[6:0]};
-                endcase
             end
         end
     end

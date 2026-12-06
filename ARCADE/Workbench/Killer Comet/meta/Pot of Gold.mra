@@ -1,0 +1,37 @@
+<misterromdescription>
+	<name>Pot of Gold</name>
+	<mameversion>0260</mameversion>
+	<setname>potogold</setname>
+	<year>1982</year>
+	<manufacturer>Pacific Polytechnical Corp. (Game Plan license)</manufacturer>
+	<category>Maze</category>
+	<rbf>KILLCOM</rbf>
+
+	<buttons names="Start 1P,Start 2P,Coin 1,Coin 2" default="Start,Select,R1,L1"/>
+
+	<switches>
+		<dip bits="5,8"   name="Coin B / Max Credits" ids="1C/7C (40 Max),1C/5C (40 Max),1C/7C (30 Max),1C/5C (30 Max),1C/7C (40 Max),1C/5C (40 Max),1C/7C (30 Max),1C/5C (30 Max),1C/6C (20 Max),1C/1C (20 Max),1C/6C (10 Max),1C/1C (10 Max),1C/6C (20 Max),1C/1C (20 Max),1C/6C (10 Max),1C/1C (10 Max)" default="15"/>
+		<dip bits="9"     name="Free Play"   ids="On,Off" default="1"/>
+		<dip bits="10"    name="Cabinet"     ids="Cocktail,Upright" default="1"/>
+		<dip bits="11,12" name="Coin A"      ids="1C/4C,1C/2C,1C/3C,1C/1C" default="3"/>
+		<dip bits="13"    name="Demo Sounds" ids="On,Off" default="0"/>
+		<dip bits="14,15" name="Unused"      ids="0,1,2,Off" default="3"/>
+		<dip bits="16"    name="Lives"       ids="4,3" default="1"/>
+		<dip bits="17,18" name="Unused 2"    ids="0,1,2,Off" default="3"/>
+		<dip bits="19,20" name="Bonus Life"  ids="90000,30000,60000,None" default="1"/>
+	</switches>
+
+	<rom index="0" zip="potogold.zip|leprechn.zip" md5="none">
+		<part name="pog.pg1" crc="9f1dbda6"/>
+		<part name="pog.pg2" crc="a70e3811"/>
+		<part name="pog.pg3" crc="81cfb516"/>
+		<part name="pog.pg4" crc="d61b1f33"/>
+		<part name="pog.pg5" crc="eee7597e"/>
+		<part name="pog.pg6" crc="25e682bc"/>
+		<part name="pog.pg7" crc="84399f54"/>
+		<part name="pog.pg8" crc="3be50b9c"/>
+		<part name="pog.snd" crc="6651e294"/>
+	</rom>
+
+	<rom index="1"><part>03</part></rom>
+</misterromdescription>

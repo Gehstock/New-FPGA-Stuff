@@ -1,0 +1,37 @@
+<misterromdescription>
+	<name>Challenger</name>
+	<mameversion>0260</mameversion>
+	<setname>challeng</setname>
+	<year>1981</year>
+	<manufacturer>Centuri</manufacturer>
+	<category>Space / Shooter</category>
+	<rbf>KILLCOM</rbf>
+
+	<buttons names="Fire 1,Fire 2,Fire 3,Start 1P,Start 2P,Coin 1,Coin 2,Coin 3" default="A,B,X,Start,Select,R1,L1,R2"/>
+
+	<switches>
+		<dip bits="5,6"   name="Coinage P1/P2"       ids="Free Play,2C/4C,2C/3C,1C/2C" default="3"/>
+		<dip bits="7,10"  name="Unused"              ids="0,Off" default="15"/>
+		<dip bits="11,12" name="Lives"               ids="6,5,4,3" default="3"/>
+		<dip bits="13,15" name="Bonus Life"          ids="30000,20000,90000,80000,70000,60000,50000,40000" default="7"/>
+		<dip bits="16"    name="Unused 2"            ids="On,Off" default="1"/>
+		<dip bits="17"    name="Monitor View"        ids="Mirror,Direct" default="1"/>
+		<dip bits="18"    name="Monitor Orientation" ids="Vertical,Horizontal" default="0"/>
+		<dip bits="19"    name="Flip Screen"         ids="On,Off" default="1"/>
+		<dip bits="20"    name="Cabinet"             ids="Cocktail,Upright" default="1"/>
+	</switches>
+
+	<rom index="0" zip="challeng.zip" md5="none">
+		<part repeat="0x2000">FF</part>
+		<part name="chall.6" crc="b30fe7f5"/>
+		<part name="chall.5" crc="34c6a88e"/>
+		<part name="chall.4" crc="0ddc18ef"/>
+		<part name="chall.3" crc="6ce03312"/>
+		<part name="chall.2" crc="948912ad"/>
+		<part name="chall.1" crc="7c71a9dc"/>
+		<part name="chall.snd" crc="1b2bffd2"/>
+		<part name="chall.snd" crc="1b2bffd2"/>
+	</rom>
+
+	<rom index="1"><part>06</part></rom>
+</misterromdescription>

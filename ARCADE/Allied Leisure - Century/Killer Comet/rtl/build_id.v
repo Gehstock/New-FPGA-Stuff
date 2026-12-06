@@ -1,2 +1,0 @@
-`define BUILD_DATE "261203"
-`define BUILD_TIME "190935"

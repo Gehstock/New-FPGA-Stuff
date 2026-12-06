@@ -1,30 +1,21 @@
 module mos6551_acia (
-    input wire clk,
-    input wire rst,
-    input wire clk_uart_1_8432m,
-    input wire cs,
-    input wire rw,
-    input wire [1:0] addr,
-    input wire [7:0] din,
-    output reg [7:0] dout,
-    output reg irq_n,
-    output reg txd,
-    input wire rxd,
-    output reg rts,
-    input wire cts,
-    output reg dtr,
-    input wire dsr,
-    input wire dcd
+    input  wire       clk,
+    input  wire       rst,
+    input  wire       clk_uart_1_8432m,
+    input  wire       cs,
+    input  wire       rw,
+    input  wire [1:0] addr,
+    input  wire [7:0] din,
+    output reg  [7:0] dout,
+    output wire       irq_n,
+    output reg        txd,
+    input  wire       rxd,
+    output wire       rts,
+    input  wire       cts,
+    output wire       dtr,
+    input  wire       dsr,
+    input  wire       dcd
 );
-
-    localparam SR_PARITY_ERR  = 8'h01;
-    localparam SR_FRAMING_ERR = 8'h02;
-    localparam SR_OVERRUN     = 8'h04;
-    localparam SR_RDRF        = 8'h08;
-    localparam SR_TDRE        = 8'h10;
-    localparam SR_DCD         = 8'h20;
-    localparam SR_DSR         = 8'h40;
-    localparam SR_IRQ         = 8'h80;
 
     reg [7:0] rdr;
     reg [7:0] tdr;
@@ -32,7 +23,7 @@ module mos6551_acia (
     reg [7:0] command;
     reg [7:0] control;
 
-    wire [3:0] word_length = 4'd8 - control[6:5];
+    wire [3:0] word_length = 4'd8 - {2'b00, control[6:5]};
     wire       extra_stop  = control[7];
     wire       echo_mode   = command[4];
     wire       rx_irq_en   = !command[1] && !command[0];
@@ -54,8 +45,17 @@ module mos6551_acia (
     reg tx_loaded_sync0, tx_loaded_sync1, tx_loaded_prev;
 
     reg tx_data_pending;
-    reg tx_loaded_toggle;
-    reg rx_done_toggle;
+
+    // Signale aus der UART-Clock-Domain vorab deklarieren
+    reg       tx_loaded_toggle;
+    reg       rx_done_toggle;
+    reg       rx_frame_err;
+    reg       rx_parity_err;
+    reg [7:0] rx_data_out;
+
+    // Flankenerkennung für cs, damit mehrtaktige CPU-Zyklen nur 1x Seiteneffekte auslösen
+    reg  cs_d;
+    wire cs_pulse = cs && !cs_d;
 
     wire [7:0] status_read_val = {
         (irq_rx_ready || irq_tx_ready || irq_dcd || irq_dsr),
@@ -65,15 +65,29 @@ module mos6551_acia (
         status[3:0]
     };
 
+    assign irq_n = (irq_rx_ready || irq_tx_ready || irq_dcd || irq_dsr) ? 1'b0 : 1'b1;
+    assign dtr   = !command[0];
+    assign rts   = !((command[3:2] == 2'b01) || (command[3:2] == 2'b10) || (command[3:2] == 2'b11) || command[4]);
+
+    // Kombinatorische Datenbus-Ausgabe für sofortiges Lesen
+    always @(*) begin
+        case (addr)
+            2'b00: dout = rdr;
+            2'b01: dout = status_read_val;
+            2'b10: dout = command;
+            2'b11: dout = control;
+        endcase
+    end
+
     always @(posedge clk or posedge rst) begin
         if (rst) begin
+            cs_d            <= 1'b0;
             control         <= 8'h00;
             command         <= 8'h00;
             status          <= 8'h00;
             tdre_internal   <= 1'b1;
             rdr             <= 8'h00;
             tdr             <= 8'h00;
-            dout            <= 8'h00;
             irq_rx_ready    <= 1'b0;
             irq_tx_ready    <= 1'b0;
             irq_dcd         <= 1'b0;
@@ -92,6 +106,8 @@ module mos6551_acia (
             tx_loaded_sync1 <= 1'b0;
             tx_loaded_prev  <= 1'b0;
         end else begin
+            cs_d <= cs;
+
             dcd_sync0 <= dcd;
             dcd_sync1 <= dcd_sync0;
             dcd_prev  <= dcd_sync1;
@@ -128,45 +144,51 @@ module mos6551_acia (
                 status[1] <= rx_frame_err;
                 status[0] <= rx_parity_err;
                 status[3] <= 1'b1;
-                rdr       <= (word_length == 4'd7 && parity_en) ? (rx_data_out & 8'h7F) : rx_data_out;
+                case (control[6:5])
+                    2'b00: rdr <= rx_data_out;
+                    2'b01: rdr <= {1'b0, rx_data_out[6:0]};
+                    2'b10: rdr <= {2'b00, rx_data_out[5:0]};
+                    2'b11: rdr <= {3'b000, rx_data_out[4:0]};
+                endcase
                 if (rx_irq_en) begin
                     irq_rx_ready <= 1'b1;
                 end
             end
 
-            if (cs && rw) begin
+            if (cs_pulse && rw) begin
                 case (addr)
                     2'b00: begin
-                        dout         <= rdr;
                         status[3:0]  <= 4'b0000;
                         irq_rx_ready <= 1'b0;
                     end
                     2'b01: begin
-                        dout         <= status_read_val;
                         irq_rx_ready <= 1'b0;
                         irq_tx_ready <= 1'b0;
                         irq_dcd      <= 1'b0;
                         irq_dsr      <= 1'b0;
                     end
-                    2'b10: dout <= command;
-                    2'b11: dout <= control;
+                    default: ;
                 endcase
             end
 
-            if (cs && !rw) begin
+            if (cs_pulse && !rw) begin
                 case (addr)
                     2'b00: begin
                         tdr             <= din;
                         tdre_internal   <= 1'b0;
                         tx_data_pending <= 1'b1;
+                        irq_tx_ready    <= 1'b0;
                     end
                     2'b01: begin
-                        status[2]    <= 1'b0;
-                        irq_dcd      <= 1'b0;
-                        irq_dsr      <= 1'b0;
-                        command[4:0] <= 5'b00000;
-                        irq_rx_ready <= 1'b0;
-                        irq_tx_ready <= 1'b0;
+                        // Programmed Reset
+                        status[2]       <= 1'b0;
+                        command[4:0]    <= 5'b00000;
+                        tdre_internal   <= 1'b1;
+                        tx_data_pending <= 1'b0;
+                        irq_rx_ready    <= 1'b0;
+                        irq_tx_ready    <= 1'b0;
+                        irq_dcd         <= 1'b0;
+                        irq_dsr         <= 1'b0;
                     end
                     2'b10: begin
                         command <= din;
@@ -179,18 +201,13 @@ module mos6551_acia (
         end
     end
 
-    always @(*) begin
-        irq_n = (irq_rx_ready || irq_tx_ready || irq_dcd || irq_dsr) ? 1'b0 : 1'bZ;
-        dtr   = !command[0];
-        rts   = !((command[3:2] == 2'b01) || (command[3:2] == 2'b10) || (command[3:2] == 2'b11) || command[4]);
-    end
-
     reg [11:0] baud_divider;
     reg [11:0] baud_cnt;
     reg        baud_tick_16x;
 
     always @(*) begin
         case (control[3:0])
+            4'h0:    baud_divider = 12'd1;
             4'h1:    baud_divider = 12'd2304;
             4'h2:    baud_divider = 12'd1536;
             4'h3:    baud_divider = 12'd1048;
@@ -206,9 +223,9 @@ module mos6551_acia (
             4'hD:    baud_divider = 12'd16;
             4'hE:    baud_divider = 12'd12;
             4'hF:    baud_divider = 12'd6;
-            default: baud_divider = 12'd12;
         endcase
     end
+
     always @(posedge clk_uart_1_8432m or posedge rst) begin
         if (rst) begin
             baud_cnt      <= 12'd0;
@@ -333,6 +350,7 @@ module mos6551_acia (
                             tx_counter <= tx_counter + 5'd1;
                         end
                     end
+                    default: tx_state <= 3'd0;
                 endcase
             end
         end
@@ -343,9 +361,6 @@ module mos6551_acia (
     reg [3:0] rx_bits_recv;
     reg [7:0] rx_shift_reg;
     reg       rx_parity_calc;
-    reg       rx_frame_err;
-    reg       rx_parity_err;
-    reg [7:0] rx_data_out;
 
     always @(posedge clk_uart_1_8432m or posedge rst) begin
         if (rst) begin
@@ -424,6 +439,7 @@ module mos6551_acia (
                         rx_counter <= rx_counter + 4'd1;
                     end
                 end
+                default: rx_state <= 3'd0;
             endcase
         end
     end
