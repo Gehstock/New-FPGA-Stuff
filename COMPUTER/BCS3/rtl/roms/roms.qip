@@ -1,0 +1,7 @@
+set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) "char_24.vhdl"]
+set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) "char_33.vhdl"]
+set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) "mc_editor_rom.vhdl"]
+set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) "SE24_000.vhdl"]
+set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) "SE24_400.vhdl"]
+set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) "SE24_rom.vhdl"]
+set_global_assignment -name VHDL_FILE [file join $::quartus(qip_path) "SE33_rom.vhdl"]
