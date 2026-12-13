@@ -109,22 +109,19 @@ module huebler_grafik_video (
     wire [12:0] vram_rd_addr = {v_cnt[7:0], sx};
     logic [7:0] vram_rd_data;
 
-    dpram #(
-        .address_width (13),
-        .data_width    (8)
-    ) vram_inst (
-        .clock_a   (clk_10mhz), 
+    dpram #(13,8) vram_inst (
+        .clk_a   (clk_10mhz), 
         .enable_a  (vram_enable),
-        .wren_a    (vram_we),
-        .address_a (vram_addr),
-        .data_a    (vram_din),
-        .q_a       (vram_dout),
-        .clock_b   (clk_10mhz),
+        .we_a    (vram_we),
+        .addr_a (vram_addr),
+        .din_a    (vram_din),
+        .dout_a       (vram_dout),
+        .clk_b   (clk_10mhz),
         .enable_b  (1'b1),
-        .wren_b    (1'b0),
-        .address_b (vram_rd_addr),
-        .data_b    (8'h00),
-        .q_b       (vram_rd_data)
+        .we_b    (1'b0),
+        .addr_b (vram_rd_addr),
+        .din_b    (8'h00),
+        .dout_b       (vram_rd_data)
     );
 
     logic [7:0] pixel_shift;

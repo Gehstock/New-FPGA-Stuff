@@ -17,8 +17,8 @@
 # -------------------------------------------------------------------------- #
 #
 # Quartus II 64-Bit
-# Version 13.1.4 Build 182 03/12/2014 SJ Full Version
-# Date created = 17:52:42  November 19, 2026
+# Version 13.1.4 Build 182 03/12/2014 SJ Web Edition
+# Date created = 11:15:23  December 13, 2026
 #
 # -------------------------------------------------------------------------- #
 #
@@ -50,17 +50,17 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/huebler_grafik_top.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/huebler_grafik_video.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/huebler_keyboard.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/huebler_audio.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/spram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/dpram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_ctc.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_pio.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_sio.sv
 set_global_assignment -name VERILOG_FILE rtl/pll.v
-set_global_assignment -name VHDL_FILE rtl/rom/sys_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/rom/keyboard.vhdl
-set_global_assignment -name QIP_FILE rtl/mist/mist.qip
-set_global_assignment -name QIP_FILE rtl/T80/T80.qip
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram.sv
+set_global_assignment -name VHDL_FILE rtl/rom/sys_rom.vhd
+set_global_assignment -name VHDL_FILE rtl/rom/keyboard.vhd
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/Memory/spram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/Memory/sdram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/Memory/dpram.sv
+set_global_assignment -name QIP_FILE ../../COMMON/Mist/mist.qip
+set_global_assignment -name QIP_FILE ../../COMMON/Cpu/T80/T80.qip
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/IO/z80_sio.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/IO/z80_pio.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/IO/z80_ctc.sv
 
 # Pin & Location Assignments
 # ==========================

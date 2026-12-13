@@ -222,7 +222,6 @@ module huebler_grafik_top (
     z80_pio pio_inst (
         .clk        (clk_9mhz),
         .clken      (clk_1_5mhz_en),
-        .rst_n      (rst_n),
         .m1_n       (cpu_m1_n),
         .ba_sel     (cpu_addr[1]),
         .cd_sel     (cpu_addr[0]),
@@ -260,7 +259,7 @@ module huebler_grafik_top (
         .int_n   (int_ctc)
     );
 
-    z80_sio s_inst (
+    z80_sio sio_inst (
         .clk     (clk_9mhz),
         .rst_n   (rst_n),
         .m1_n    (cpu_m1_n),
