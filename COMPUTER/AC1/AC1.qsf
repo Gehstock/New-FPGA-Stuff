@@ -45,29 +45,6 @@ set_global_assignment -name LAST_QUARTUS_VERSION 13.1
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
 set_global_assignment -name PRE_FLOW_SCRIPT_FILE "quartus_sh:rtl/build_id.tcl"
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_mist.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_top.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_video.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_keyboard.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_cassette_io.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/spram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/dpram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_ctc.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/z80_pio.sv
-set_global_assignment -name VERILOG_FILE rtl/pll.v
-set_global_assignment -name VHDL_FILE rtl/roms/basic_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/monitor16_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/monitor32_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/monitor_scch_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/font_16_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/font_128_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/font_256_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/font_scch_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/cpm_rom.vhdl
-set_global_assignment -name VHDL_FILE rtl/roms/forth_rom.vhdl
-set_global_assignment -name QIP_FILE rtl/mist/mist.qip
-set_global_assignment -name QIP_FILE rtl/T80/T80.qip
 
 # Pin & Location Assignments
 # ==========================
@@ -257,3 +234,19 @@ set_global_assignment -name OUTPUT_IO_TIMING_NEAR_END_VMEAS "HALF VCCIO" -rise
 # end ENTITY(ac1_mist)
 # --------------------
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_mist.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_top.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_video.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_keyboard.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/ac1_cassette_io.sv
+set_global_assignment -name VERILOG_FILE rtl/pll.v
+set_global_assignment -name QIP_FILE rtl/roms/roms.qip
+set_global_assignment -name QIP_FILE ../../COMMON/Mist/mist.qip
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/Memory/spram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/Memory/sdram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/Memory/dpram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/IO/z80_sio.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/IO/z80_pio.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/IO/z80_daisy.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../COMMON/IO/z80_ctc.sv
+set_global_assignment -name QIP_FILE ../../COMMON/Cpu/T80/T80.qip

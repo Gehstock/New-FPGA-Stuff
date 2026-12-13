@@ -1,7 +1,3 @@
-//Gehstock 2026
-`timescale 1 ps / 1 ps
-`default_nettype none
-
 module ac1_top (
     input  logic        clk_sys,        
     input  logic        clk_sdram,    
@@ -158,21 +154,19 @@ module ac1_top (
         .data        ( basic_dout )
     );
 
-    dpram #(
-        .address_width(11), 
-        .data_width(8)
-    ) video_ram_inst (
-        .clock(clk_sys), 
+    dpram #(11,8) video_ram_inst (
+        .clk_a(clk_sys), 
         .enable_a(vram_en), 
-        .wren_a(!wr_n && !mreq_n && cpu_clken), 
-        .address_a(cpu_addr[10:0]), 
-        .data_a(cpu_dout), 
-        .q_a(vram_dout),
+        .we_a(!wr_n && !mreq_n && cpu_clken), 
+        .addr_a(cpu_addr[10:0]), 
+        .din_a(cpu_dout), 
+        .dout_a(vram_dout),
+		  .clk_b(clk_sys), 
         .enable_b(1'b1), 
-        .wren_b(1'b0), 
-        .address_b(vram_video_addr), 
-        .data_b(8'h00), 
-        .q_b(vram_video_data)
+        .we_b(1'b0), 
+        .addr_b(vram_video_addr), 
+        .din_b(8'h00), 
+        .dout_b(vram_video_data)
     );
     
 	     assign wram_addr = cpu_addr;
@@ -317,4 +311,3 @@ module ac1_top (
     end
 
 endmodule
-`default_nettype wire

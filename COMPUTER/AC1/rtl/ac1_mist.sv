@@ -1,14 +1,10 @@
-//Gehstock 2026
-`timescale 1ns / 1ps
-`default_nettype none
-
 module ac1_mist (
     input  logic        CLOCK_27,
     output logic [5:0]  VGA_R,
     output logic [5:0]  VGA_G,
     output logic [5:0]  VGA_B,
     output logic        VGA_HS,
-    output logic        VGA_VS,     
+    output logic        VGA_VS,
     output logic        LED,
     output logic        AUDIO_L,
     output logic        AUDIO_R,
@@ -45,19 +41,20 @@ module ac1_mist (
         "V,v1.0.", `BUILD_DATE
     };
 
-    logic clk_sys, clk_pixel, clk_sdram;
+    logic clk_sys, clk_sdram;
     logic locked;
 
     pll pll_inst (
         .areset(),
         .inclk0(CLOCK_27),
-        .c0(clk_sdram), 
-        .c1(clk_sys),  
+        .c0(clk_sdram),
+        .c1(clk_sys),
         .locked(locked)
     );
 
     assign SDRAM_CLK = clk_sdram;
     assign SDRAM_CKE = 1'b1;
+
     logic [63:0] status;
     logic [1:0]  buttons;
     logic [1:0]  switches;
@@ -67,19 +64,19 @@ module ac1_mist (
     logic        ps2_kbd_clk;
 
     user_io #(.STRLEN(($size(CONF_STR)>>3))) user_io(
-        .clk_sys        (clk_sdram       ),
-        .conf_str       (CONF_STR       ),
-        .SPI_CLK        (SPI_SCK        ),
-        .SPI_SS_IO      (CONF_DATA0     ),
-        .SPI_MISO       (SPI_DO         ),
-        .SPI_MOSI       (SPI_DI         ),
-        .buttons        (buttons        ),
-        .switches       (switches       ),
+        .clk_sys             (clk_sdram),
+        .conf_str            (CONF_STR),
+        .SPI_CLK             (SPI_SCK),
+        .SPI_SS_IO           (CONF_DATA0),
+        .SPI_MISO            (SPI_DO),
+        .SPI_MOSI            (SPI_DI),
+        .buttons             (buttons),
+        .switches            (switches),
         .scandoubler_disable (scandoubler_disable),
-        .ypbpr          (ypbpr          ),
-        .ps2_kbd_clk    (ps2_kbd_clk),
-        .ps2_kbd_data   (ps2_kbd_data),
-        .status         (status         )
+        .ypbpr               (ypbpr),
+        .ps2_kbd_clk         (ps2_kbd_clk),
+        .ps2_kbd_data        (ps2_kbd_data),
+        .status              (status)
     );
 
     logic        ioctl_download;
@@ -109,8 +106,15 @@ module ac1_mist (
         .ioctl_filesize ()
     );
 
+    logic [15:0] wram_addr;
+    logic [7:0]  wram_din;
+    logic [7:0]  wram_dout;
+    logic        wram_wren;
+    logic [15:0] cpu1_q_bus;
+    logic        port1_ack_out;
+
     logic [2:0]  dl_state;
-    logic [24:0] dl_addr;
+    logic [15:0] dl_addr;
     logic        dl_req_handshake;
     logic [15:0] dl_target_addr;
     logic [7:0]  ioctl_dout_reg;
@@ -119,7 +123,7 @@ module ac1_mist (
         if (!locked) begin
             dl_state         <= 3'd0;
             dl_target_addr   <= 16'h0000;
-            dl_addr          <= 25'd0;
+            dl_addr          <= 16'h0000;
             dl_req_handshake <= 1'b0;
             ioctl_dout_reg   <= 8'h00;
         end else begin
@@ -131,14 +135,14 @@ module ac1_mist (
                             dl_state             <= 3'd1;
                         end
                     end
-                    
+
                     3'd1: begin
                         if (ioctl_wr) begin
-                            dl_addr  <= {9'b000000000, dl_target_addr[15:8], ioctl_dout};
+                            dl_addr  <= {dl_target_addr[15:8], ioctl_dout};
                             dl_state <= 3'd2;
                         end
                     end
-                    
+
                     3'd2: begin
                         if (ioctl_wr) begin
                             ioctl_dout_reg   <= ioctl_dout;
@@ -146,14 +150,14 @@ module ac1_mist (
                             dl_state         <= 3'd3;
                         end
                     end
-                    
+
                     3'd3: begin
                         if (port1_ack_out == dl_req_handshake) begin
-                            dl_addr  <= dl_addr + 1'b1;
+                            dl_addr  <= dl_addr + 16'd1;
                             dl_state <= 3'd2;
                         end
                     end
-                    
+
                     default: dl_state <= 3'd0;
                 endcase
             end else begin
@@ -163,12 +167,30 @@ module ac1_mist (
             end
         end
     end
+    logic        sdram_wr_req;
+    logic        wram_wren_last;
+    logic [15:0] latched_wr_addr;
+    logic [7:0]  latched_wr_din;
 
-    wire [23:0] sdram_word_addr;
-    assign sdram_word_addr = ioctl_download ? {8'b00000000, dl_addr[15:0]} : {8'b00000000, wram_addr};
-    
-    logic sdram_req_signal;
-    assign sdram_req_signal = ioctl_download ? dl_req_handshake : sdram_req_reg;
+    always_ff @(posedge clk_sdram or negedge locked) begin
+        if (!locked) begin
+            sdram_wr_req    <= 1'b0;
+            wram_wren_last  <= 1'b0;
+            latched_wr_addr <= 16'h0000;
+            latched_wr_din  <= 8'h00;
+        end else begin
+            wram_wren_last <= wram_wren;
+            if (!ioctl_download && wram_wren && !wram_wren_last) begin
+                latched_wr_addr <= wram_addr;
+                latched_wr_din  <= wram_din;
+                sdram_wr_req    <= !sdram_wr_req;
+            end
+        end
+    end
+
+    wire [15:0] active_wr_addr   = ioctl_download ? dl_addr : latched_wr_addr;
+    wire [7:0]  active_wr_din    = ioctl_download ? ioctl_dout_reg : latched_wr_din;
+    wire        sdram_req_signal = ioctl_download ? dl_req_handshake : sdram_wr_req;
 
     sdram #(.MHZ(72)) sdr_ctrl_inst (
         .SDRAM_DQ   ( SDRAM_DQ ),
@@ -184,47 +206,29 @@ module ac1_mist (
         .clk        ( clk_sdram ),
         .port1_req  ( sdram_req_signal ),
         .port1_ack  ( port1_ack_out ),
-        .port1_we   ( ioctl_download ? 1'b1 : wram_wren ),
-        .port1_a    ( sdram_word_addr ),
-        .port1_ds   ( 2'b01 ),
-        .port1_d    ( ioctl_download ? {8'h00, ioctl_dout_reg} : {8'h00, wram_din} ),
-        .port1_q    ( sdram_q_bus )
+        .port1_we   ( 1'b1 ),
+        .port1_a    ( {8'h00, active_wr_addr[15:1]} ),
+        .port1_ds   ( active_wr_addr[0] ? 2'b10 : 2'b01 ),
+        .port1_d    ( {active_wr_din, active_wr_din} ),
+        .port1_q    (),
+        .cpu1_addr  ( wram_addr[15:1] ),
+        .cpu1_q     ( cpu1_q_bus ),
+        .cpu2_addr  ( 16'd0 ),
+        .cpu2_q     (),
+        .cpu3_addr  ( 16'd0 ),
+        .cpu3_q     (),
+        .port2_req  ( 1'b0 ),
+        .port2_ack  (),
+        .port2_we   ( 1'b0 ),
+        .port2_a    ( 23'd0 ),
+        .port2_ds   ( 2'b00 ),
+        .port2_d    ( 32'd0 ),
+        .port2_q    (),
+        .sp_addr    ( 15'd0 ),
+        .sp_q       ()
     );
 
-    assign wram_dout = sdram_q_bus[7:0];
-
-    logic [15:0] wram_addr;
-    logic [7:0]  wram_din;
-    logic [7:0]  wram_dout;
-    logic        wram_wren;
-    logic        sdram_req_reg;
-    logic        sdram_ack_sync;
-    logic [15:0] sdram_q_bus;
-    logic        port1_ack_out;
-
-    always_ff @(posedge clk_sdram or negedge locked) begin
-        if (!locked) sdram_ack_sync <= 1'b0;
-        else         sdram_ack_sync <= port1_ack_out;
-    end
-
-    logic [15:0] wram_addr_last;
-    logic        wram_wren_last;
-
-    always_ff @(posedge clk_sdram or negedge locked) begin
-        if (!locked) begin
-            sdram_req_reg  <= 1'b0;
-            wram_addr_last <= '0;
-            wram_wren_last <= 1'b0;
-        end else begin
-            wram_addr_last <= wram_addr;
-            wram_wren_last <= wram_wren;
-            if ((wram_addr != wram_addr_last) || (wram_wren && !wram_wren_last)) begin
-                if (sdram_req_reg == sdram_ack_sync) begin
-                    sdram_req_reg <= !sdram_req_reg;
-                end
-            end
-        end
-    end
+    assign wram_dout = wram_addr[0] ? cpu1_q_bus[15:8] : cpu1_q_bus[7:0];
 
     logic hsync, vsync, hblank, vblank, video_signal;
     logic audio_signal;
@@ -242,51 +246,48 @@ module ac1_mist (
         .wram_wren     ( wram_wren ),
         .ps2_kbd_clk   ( ps2_kbd_clk ),
         .ps2_kbd_data  ( ps2_kbd_data ),
-        .tape_out      ( UART_TX ),      
+        .tape_out      ( UART_TX ),
         .tape_in       ( UART_RX ),
         .hsync         ( hsync ),
         .vsync         ( vsync ),
         .hblank        ( hblank ),
         .vblank        ( vblank ),
         .video_out     ( video_signal ),
-        .audio_out( audio_signal )
+        .audio_out     ( audio_signal )
     );
 
     mist_video #(
-        .COLOR_DEPTH(1), 
+        .COLOR_DEPTH(1),
         .SD_HCNT_WIDTH(10)
     ) mist_video_inst (
-        .clk_sys       ( clk_sdram ),
-        .SPI_SCK       ( SPI_SCK ),
-        .SPI_SS3       ( SPI_SS3 ),
-        .SPI_DI        ( SPI_DI ),
-        .R             ( video_signal ),
-        .G             ( video_signal ),
-        .B             ( video_signal ),
-        .ce_divider    ( 3'd5 ),
-        .HSync         ( hsync ),
-        .VSync         ( vsync ),
-        .HBlank        ( hblank ),
-        .VBlank        ( vblank ),
+        .clk_sys             ( clk_sdram ),
+        .SPI_SCK             ( SPI_SCK ),
+        .SPI_SS3             ( SPI_SS3 ),
+        .SPI_DI              ( SPI_DI ),
+        .R                   ( video_signal ),
+        .G                   ( video_signal ),
+        .B                   ( video_signal ),
+        .ce_divider          ( 3'd5 ),
+        .HSync               ( hsync ),
+        .VSync               ( vsync ),
+        .HBlank              ( hblank ),
+        .VBlank              ( vblank ),
         .scandoubler_disable ( scandoubler_disable ),
-        .ypbpr         ( ypbpr ),
-        .VGA_R         ( VGA_R ),
-        .VGA_G         ( VGA_G ),
-        .VGA_B         ( VGA_B ),
-        .VGA_VS        ( VGA_VS ),
-        .VGA_HS        ( VGA_HS )
+        .ypbpr               ( ypbpr ),
+        .VGA_R               ( VGA_R ),
+        .VGA_G               ( VGA_G ),
+        .VGA_B               ( VGA_B ),
+        .VGA_VS              ( VGA_VS ),
+        .VGA_HS              ( VGA_HS )
     );
 
-
-    dac #(1) dac (  
-        .dac_o(AUDIO_L),
-        .dac_i(audio_signal),
-        .clk_i(clk_sys),
-        .res_n_i(1'b1)
+    dac #(1) dac (
+        .dac_o   (AUDIO_L),
+        .dac_i   (audio_signal),
+        .clk_i   (clk_sys),
+        .res_n_i (1'b1)
     );
 
     assign AUDIO_R = AUDIO_L;
 
 endmodule
-`default_nettype wire
-

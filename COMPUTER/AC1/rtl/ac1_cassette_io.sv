@@ -1,6 +1,3 @@
-//Gehstock 2026
-`default_nettype none
-
 module ac1_cassette_io (
     input  logic clk,
     input  logic rst_n,
@@ -30,4 +27,3 @@ module ac1_cassette_io (
     assign tape_out_p = pio_tape_out;
 
 endmodule
-`default_nettype wire

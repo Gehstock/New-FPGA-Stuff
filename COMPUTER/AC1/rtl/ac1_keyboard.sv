@@ -1,7 +1,3 @@
-//Gehstock 2026
-`timescale 1ns / 1ps
-`default_nettype none
-
 module ac1_keyboard (
     input  logic        clk,
     input  logic        rst_n,                
@@ -154,4 +150,4 @@ module ac1_keyboard (
         endcase
     end
 
-endmodule
+endmodule 

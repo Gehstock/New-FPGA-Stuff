@@ -1,7 +1,3 @@
-//Gehstock 2026
-`timescale 1ns / 1ps
-`default_nettype none
-
 module ac1_video (
     input  logic        clk_pixel, 
     input  logic        rst_n,
@@ -172,5 +168,4 @@ module ac1_video (
         end
     end
 
-endmodule
-`default_nettype wire
+endmodule 
