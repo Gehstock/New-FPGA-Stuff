@@ -1,0 +1,68 @@
+<misterromdescription>
+    <name>Birdie King 2</name>
+    <mameversion>0289</mameversion>
+    <setname>bking2</setname>
+    <mratimestamp>20261212000000</mratimestamp>
+    <year>1983</year>
+    <manufacturer>Taito Corporation</manufacturer>
+    <category>Sports / Golf</category>
+    <rbf>BirdyKing</rbf>
+
+    <switches default="7E,00,7B" base="16">
+        <dip bits="0"     name="Holes Awarded"                  ids="Par 0/Birdie 1/Eagle 2/DE 4,Par 1/Birdie 2/Eagle 3/DE 4"/>
+        <dip bits="1"     name="Holes Awarded For Hole-in-One"  ids="3 Holes,9 Holes"/>
+        <dip bits="2"     name="Free Play"                      ids="On,Off"/>
+        <dip bits="3,4"   name="Holes Per Play"                 ids="9,4,5,3"/>
+        <dip bits="6"     name="Flip Screen"                    ids="On,Off"/>
+        <dip bits="7"     name="Cabinet"                        ids="Upright,Cocktail"/>
+
+        <dip bits="8,11"  name="Coin A"                         ids="1C_1C,1C_2C,1C_3C,1C_4C,1C_5C,1C_6C,1C_7C,1C_8C,2C_1C,3C_1C,4C_1C,5C_1C,6C_1C,7C_1C,8C_1C,9C_1C"/>
+        <dip bits="12,15" name="Coin B"                         ids="1C_1C,1C_2C,1C_3C,1C_4C,1C_5C,1C_6C,1C_7C,1C_8C,2C_1C,3C_1C,4C_1C,5C_1C,6C_1C,7C_1C,8C_1C,9C_1C"/>
+
+        <dip bits="16"    name="Appearance of Crow"             ids="Off,On"/>
+        <dip bits="17,18" name="Crow Flight Pattern"            ids="1,2,3,4"/>
+        <dip bits="20"    name="Coin Display"                   ids="Off,On"/>
+        <dip bits="21"    name="Year Display"                   ids="Off,On"/>
+        <dip bits="22"    name="Check"                          ids="Check,Normal"/>
+        <dip bits="23"    name="Coin System"                    ids="1 Way,2 Way"/>
+    </switches>
+
+    <rom index="0" zip="bking2.zip|bking.zip" md5="none">
+        <!-- Main CPU (0x00000 - 0x07FFF, 8 x 4 KB = 32 KB) -->
+        <part name="ad6_01.13f" crc="078ada3f" length="0x1000"/>
+        <part name="ad6_02.11f" crc="c37d110a" length="0x1000"/>
+        <part name="ad6_03.10f" crc="2ba5c681" length="0x1000"/>
+        <part name="ad6_04.8f"  crc="8fad54e8" length="0x1000"/>
+        <part name="ad6_05.7f"  crc="b4de6b58" length="0x1000"/>
+        <part name="ad6_06.5f"  crc="9ac43b87" length="0x1000"/>
+        <part name="ad6_07.4f"  crc="b3ed40b7" length="0x1000"/>
+        <part name="ad6_08.2f"  crc="8fddb2e8" length="0x1000"/>
+
+        <!-- Sound CPU (0x08000 - 0x09FFF, 8 KB) -->
+        <part name="ad6_15.4f"  crc="f045d0fe" length="0x1000"/>
+        <part name="ad6_16.4d"  crc="92d50410" length="0x1000"/>
+
+        <!-- Playfield GFX ROMs (0x0A000 - 0x0FFFF, je 4 KB) -->
+        <part name="ad6_14.5a"  crc="52636a94" length="0x1000"/>
+        <part name="ad6_13.7a"  crc="6b9e0564" length="0x1000"/>
+        <part name="ad6_12.8a"  crc="c6d685d9" length="0x1000"/>
+        <part name="ad6_11.10a" crc="2b949987" length="0x1000"/>
+        <part name="ad6_10.11a" crc="eb96f948" length="0x1000"/>
+        <part name="ad6_09.13a" crc="595e3dd4" length="0x1000"/>
+
+        <!-- Crow Sprite ROM (0x10000 - 0x107FF, 2 KB) -->
+        <part name="dm_01.e10"  crc="e5663f0b" length="0x0800"/>
+
+        <!-- Ball 1 & Ball 2 ROMs (0x10800 - 0x108FF, je 128 B) -->
+        <part name="dm_02.e7"   crc="fc9cec31" length="0x0080"/>
+        <part name="dm_02.e9"   crc="fc9cec31" length="0x0080"/>
+
+        <!-- Palette & Collision PROMs (0x10900 - 0x10B1F) -->
+        <part name="dm_03.2d"   crc="61b7a9ff" length="0x0200"/>
+        <part name="dm_04.2c"   crc="4cb5bd32" length="0x0020"/>
+    </rom>
+
+    <rom index="1">
+        <part>01</part>
+    </rom>
+</misterromdescription>

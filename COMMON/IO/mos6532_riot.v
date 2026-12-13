@@ -28,7 +28,7 @@ module mos6532_riot (
     reg       m_timer_underflow;
 
     reg       m_pa7_irq_en;
-    reg       m_pa7_neg_edge; // 6532 Datenblatt: A0=0 -> steigende Flanke, A0=1 -> fallende Flanke!
+    reg       m_pa7_neg_edge;
     reg       m_pa7_irq;
 
     wire [7:0] pa_pin = (m_ora & m_ddra) | (pa_in & ~m_ddra);
@@ -39,11 +39,16 @@ module mos6532_riot (
 
     assign irq_n = ~((m_timer_irq & m_timer_irq_en) | (m_pa7_irq & m_pa7_irq_en));
 
-    reg pa7_d;
-    wire pa7_edge = m_pa7_neg_edge ? (!pa_pin[7] && pa7_d) : (pa_pin[7] && !pa7_d);
+    wire pa7_active_level = m_pa7_neg_edge ? ~pa_pin[7] : pa_pin[7];
+    reg  pa7_active_d;
+    wire pa7_edge = pa7_active_level && !pa7_active_d;
 
-    always @(posedge clk) begin
-        pa7_d <= pa_pin[7];
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            pa7_active_d <= 1'b0;
+        end else begin
+            pa7_active_d <= pa7_active_level;
+        end
     end
 
     always @(posedge clk or posedge rst) begin
@@ -63,12 +68,6 @@ module mos6532_riot (
             m_pa7_irq          <= 1'b0;
             dout               <= 8'h00;
         end else begin
-            // PA7-Flanke jederzeit sofort erfassen (unabhängig von m_pa7_irq_en)
-            if (pa7_edge) begin
-                m_pa7_irq <= 1'b1;
-            end
-
-            // Datenbus-Ausgabe sofort für T65 bereitstellen
             if (cs_ram && rw) begin
                 dout <= ram[addr];
             end else if (cs_io && rw) begin
@@ -84,8 +83,6 @@ module mos6532_riot (
                     else          dout <= {m_timer_irq, m_pa7_irq, 6'b000000};
                 end
             end
-
-            // Timer-Takt & alle CPU-Bus-Seiteneffekte 1x pro CPU-Zyklus (clk_en)
             if (clk_en) begin
                 if (m_timer_underflow) begin
                     m_timer <= m_timer - 8'd1;
@@ -115,7 +112,7 @@ module mos6532_riot (
                             endcase
                         end else begin
                             if (addr[4]) begin
-                                m_timer           <= din - 8'd1; // 6532 lädt d - 1 und startet sofort
+                                m_timer           <= din - 8'd1;
                                 m_timer_irq_en    <= addr[3];
                                 m_timer_irq       <= 1'b0;
                                 m_timer_underflow <= 1'b0;
@@ -138,7 +135,7 @@ module mos6532_riot (
                                     end
                                 endcase
                             end else begin
-                                m_pa7_neg_edge <= addr[0];
+                                m_pa7_neg_edge <= ~addr[0];
                                 m_pa7_irq_en   <= addr[1];
                             end
                         end
@@ -151,6 +148,9 @@ module mos6532_riot (
                         end
                     end
                 end
+            end
+            if (pa7_edge) begin
+                m_pa7_irq <= 1'b1;
             end
         end
     end
