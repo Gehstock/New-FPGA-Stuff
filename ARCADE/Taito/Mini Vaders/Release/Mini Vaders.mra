@@ -1,0 +1,16 @@
+<misterromdescription>
+    <name>Mini Vaders</name>
+    <mameversion>0289</mameversion>
+    <setname>minivadr</setname>
+    <mratimestamp>20261214000000</mratimestamp>
+    <year>1990</year>
+    <manufacturer>Taito Corporation</manufacturer>
+    <category>Shooter</category>
+    <rbf>MINIVADR</rbf>
+
+    <buttons names="Fire,-,-,-,-,-,Coin,Pause" default="A,Select,R"/>
+
+    <rom index="0" zip="minivadr.zip" md5="none">
+        <part name="d26-01.ic7" crc="a96c823d"/>
+    </rom>
+</misterromdescription>
