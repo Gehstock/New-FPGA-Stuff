@@ -1,0 +1,35 @@
+<misterromdescription>
+    <name>Got-Ya</name>
+    <mameversion>0265</mameversion>
+    <setname>gotya</setname>
+    <mratimestamp>20261209000000</mratimestamp>
+    <year>1981</year>
+    <manufacturer>T.I.C. (Game-A-Tron license)</manufacturer>
+    <category>Maze</category>
+    <rbf>TheHand</rbf>
+
+
+    <rom index="0" zip="gotya.zip|thehand.zip" md5="none">
+        <part name="gb-06.bin" crc="7793985a"/>
+        <part name="gb-05.bin" crc="683d188b"/>
+        <part name="gb-04.bin" crc="15b72f09"/>
+        <part name="gb-03.bin" crc="f34d90ab"/>
+
+        <part name="gb-01.bin" crc="c31dba64"/>
+        <part name="gb-02.bin" crc="65a7e284"/>
+
+        <part name="gb-10.bin" crc="8101915f"/>
+        <part name="gb-09.bin" crc="619bba76"/>
+        <part name="gb-08.bin" crc="82f59528"/>
+        <part name="gb-07.bin" crc="92a9f8bf"/>
+
+        <part name="gb-12.bin" crc="4993d735"/>
+
+        <part name="gb-11.bin" crc="5d5eca1b"/>
+
+        <part name="prom.1a" crc="4864a5a0"/>
+        <part name="prom.4c" crc="4745b5f6"/>
+
+        <part name="thehand_samples.bin"/>
+    </rom>
+</misterromdescription>

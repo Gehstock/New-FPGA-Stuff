@@ -1,0 +1,45 @@
+<misterromdescription>
+    <name>The Hand</name>
+    <mameversion>0265</mameversion>
+    <setname>thehand</setname>
+    <mratimestamp>20261209000000</mratimestamp>
+    <year>1981</year>
+    <manufacturer>T.I.C.</manufacturer>
+    <category>Maze</category>
+    <rbf>TheHand</rbf>
+
+    <switches default="1D,FF">
+        <dip bits="1" name="Lives" ids="3,5"/>
+        <dip bits="2" name="Bonus Life" ids="15000,None"/>
+        <dip bits="3" name="Difficulty" ids="Easy,Hard"/>
+        <dip bits="4" name="Cabinet" ids="Upright,Cocktail"/>
+        <dip bits="5" name="Game Type" ids="Normal,Endless"/>
+        <dip bits="6" name="Sound Test" ids="Off,On"/>
+    </switches>
+
+    <buttons names="Rock,Scissors,Paper,-,-,-,Start,Coin,Pause" default="A,B,X,R,L,Start"/>
+
+    <rom index="0" zip="thehand.zip" md5="none">
+        <part name="hand6.bin" crc="a33b806c"/>
+        <part name="hand5.bin" crc="89bcde82"/>
+        <part name="hand4.bin" crc="c6844a83"/>
+        <part name="gb-03.bin" crc="f34d90ab"/>
+
+        <part name="hand1.bin" crc="ccc537e0"/>
+        <part name="gb-02.bin" crc="65a7e284"/>
+
+        <part name="gb-10.bin" crc="8101915f"/>
+        <part name="gb-09.bin" crc="619bba76"/>
+        <part name="gb-08.bin" crc="82f59528"/>
+        <part name="hand7.bin" crc="fbf1c5de"/>
+
+        <part name="hand12.bin" crc="95773b46"/>
+
+        <part name="gb-11.bin" crc="5d5eca1b"/>
+
+        <part name="prom.1a" crc="4864a5a0"/>
+        <part name="prom.4c" crc="4745b5f6"/>
+
+        <part name="thehand_samples.bin"/>
+    </rom>
+</misterromdescription>
