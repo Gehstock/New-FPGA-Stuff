@@ -1,0 +1,52 @@
+<misterromdescription>
+    <name>Space Cyclone (Japan)</name>
+    <mameversion>0270</mameversion>
+    <setname>scyclone</setname>
+    <manufacturer>Taito</manufacturer>
+    <year>1980</year>
+    <category>Shooter</category>
+    <rbf>scyclone</rbf>
+    <rotation>vertical (ccw)</rotation>
+
+    <buttons names="Fire,Start 1P,Start 2P,Coin" default="A,Start,Select,R1"/>
+
+    <switches default="00" >
+        <!-- DSW0 (8-bit, mapped to status[15:8]) -->
+        <dip name="Lives" bits="8,9" ids="2,3,4,5"/>
+        <dip name="Cabinet" bits="10" ids="Cocktail,Upright"/>
+        <dip name="Disable Collision " bits="11" ids="Off,On"/>
+        <dip name="Show Copyright Date" bits="12" ids="On,Off"/>
+        <dip name="DSW0:6" bits="13" ids="On,Off"/>
+        <dip name="DSW0:7" bits="14" ids="On,Off"/>
+        <dip name="DSW0:8" bits="15" ids="On,Off"/>
+    </switches>
+
+    <rom index="0" zip="scyclone.zip" md5="none">
+        <!-- 0x0000 - 0x2FFF: Main CPU ROM (12 KB) -->
+        <part name="de07.1h.2716" crc="fa9c93a3"/>
+        <part name="de08.3h.2716" crc="bdff3e77"/>
+        <part name="de09.4h.2716" crc="eed05875"/>
+        <part name="de10.5h.2716" crc="71301be6"/>
+        <part name="de11.6h.2716" crc="d241db51"/>
+        <part name="de12.7h.2716" crc="208e3e9a"/>
+
+        <!-- 0x3000 - 0x4FFF: Sub CPU / Sound ROM (8 KB) -->
+        <part name="de18.ic1.2716"  crc="182a5c24"/>
+        <part name="de04.ic9.2716"  crc="098269ac"/>
+        <part name="de05.ic14.2716" crc="878f68b2"/>
+        <part name="de06.ic19.2716" crc="0b1ead90"/>
+
+        <!-- 0x5000 - 0x57FF: Sprites 32x32x2 (2 KB) -->
+        <part name="de01.11c.2716" crc="bf770730"/>
+
+        <!-- 0x5800 - 0x5BFF: Sprite Palette PROM (1 KB) -->
+        <part name="de02.5b.82s137" crc="fe4b278c"/>
+
+        <!-- 0x5C00 - 0x5FFF: Starfield PROM (1 KB) -->
+        <part name="de15.3a.82s137" crc="c2816161"/>
+
+        <!-- 0x6000 - 0x603F: Additional PROMs (64 Bytes) -->
+        <part name="de16.4a.82s123" crc="5178e9c5"/>
+        <part name="de17.2e.82s123" crc="3c8572e4"/>
+    </rom>
+</misterromdescription>
