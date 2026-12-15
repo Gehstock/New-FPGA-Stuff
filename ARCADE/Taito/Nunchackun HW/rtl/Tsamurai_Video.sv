@@ -9,6 +9,8 @@ module Tsamurai_Video (
     input  logic [7:0]  ioctl_dout,
     output logic [13:0] bg_gfx_addr,
     input  logic [23:0] bg_gfx_q,
+    output logic [12:0] fg_gfx_addr,
+    input  logic [23:0] fg_gfx_q,
     output logic [13:0] sp_gfx_addr,
     input  logic [23:0] sp_gfx_q,
     input  logic        flip_screen,
@@ -37,7 +39,7 @@ module Tsamurai_Video (
 );
 
     logic is_vsgongf;
-    assign is_vsgongf = (core_mod == 4'd3);
+    assign is_vsgongf = (core_mod == 4'd3) || (core_mod == 4'd5);
 
     logic [8:0] h_cnt;
     logic [8:0] v_cnt;
@@ -60,7 +62,7 @@ module Tsamurai_Video (
         end
     end
 
-    assign Video_HB   = (h_cnt >= 9'd256);//272
+    assign Video_HB   = (h_cnt >= 9'd256);
     assign Video_VB   = (v_cnt < 9'd16) || (v_cnt >= 9'd240);
     assign Video_HS   = (h_cnt >= 9'd296) && (h_cnt < 9'd328);
     assign Video_VS   = (v_cnt >= 9'd248) && (v_cnt < 9'd251);
@@ -73,12 +75,10 @@ module Tsamurai_Video (
         .clk(clk),
         .rst_n(rst_n),
         .core_mod(core_mod),
-        .ioctl_clk(ioctl_clk),
-        .ioctl_wr(ioctl_wr),
-        .ioctl_addr(ioctl_addr),
-        .ioctl_dout(ioctl_dout),
         .bg_gfx_addr(bg_gfx_addr),
         .bg_gfx_q(bg_gfx_q),
+        .fg_gfx_addr(fg_gfx_addr),
+        .fg_gfx_q(fg_gfx_q),
         .h_cnt(h_cnt),
         .v_cnt(v_cnt),
         .flip_screen(flip_screen),

@@ -14,7 +14,7 @@ FPGA implementation of the Taito / Kaneko Z80 arcade hardware family (*Samurai*,
 | **The 26th Z** | `the26thz` | 1986 | Woodplace Inc. | `2` |
 | **The Alphax Z** | `alphaxz` | 1986 | Woodplace Inc. | `2` |
 | **Vs. Gong Fight** | `vsgongf` | 1984 | Kaneko | `3` |
-| **Ring Fighter** | `ringfgt` | 1984 | Kaneko / Taito | `5` |   not working
+| **Ring Fighter** | `ringfgt` | 1984 | Kaneko / Taito | `5` |   
 
 ## Hardware Architecture
 
@@ -68,4 +68,4 @@ FPGA implementation of the Taito / Kaneko Z80 arcade hardware family (*Samurai*,
 
 
 
-ToDo: Graphics, OSD, DIPS
+ToDo: OSD, DIPS

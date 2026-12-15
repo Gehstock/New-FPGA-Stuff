@@ -14,6 +14,10 @@ module Tsamurai_Sprites (
     output logic        spr_transparent
 );
 
+    logic is_vsgongf, is_m660;
+    assign is_vsgongf = (core_mod == 4'd3) || (core_mod == 4'd5);
+    assign is_m660 = (core_mod == 4'd1) || (core_mod == 4'd2);
+
     logic        lb_we_a;
     logic [7:0]  lb_addr_a;
     logic [8:0]  lb_din_a;
@@ -56,9 +60,9 @@ module Tsamurai_Sprites (
 
     logic [8:0] next_v;
     assign next_v = (v_cnt == 9'd263) ? 9'd0 : (v_cnt + 9'd1);
-
-    logic signed [9:0] sy_raw, sx_raw, sy, sx;
-    assign sy_raw = 10'sd240 - {2'b00, spr_b0};
+    logic signed [9:0] sy_pre, sy_raw, sx_raw, sy, sx;
+    assign sy_pre = (is_m660 ? 10'sd242 : 10'sd240) - {2'b00, spr_b0};
+    assign sy_raw = (sy_pre < -10'sd16) ? (sy_pre + 10'sd256) : sy_pre;
     assign sx_raw = {2'b00, spr_b3} - 10'sd16;
 
     assign sy = flip_screen ? (10'sd224 - sy_raw) : sy_raw;
@@ -81,10 +85,7 @@ module Tsamurai_Sprites (
     assign y_hit   = (dy_full >= 10'sd0) && (dy_full < 10'sd32);
     assign row     = s_flipy ? (5'd31 - dy_full[4:0]) : dy_full[4:0];
 
-    logic [7:0] p0_b0, p1_b0, p2_b0;
-    logic [7:0] p0_b1, p1_b1, p2_b1;
-    logic [7:0] p0_b2, p1_b2, p2_b2;
-    logic [7:0] p0_b3, p1_b3, p2_b3;
+    logic [7:0] cur_p0, cur_p1, cur_p2;
 
     logic [4:0] px, src_px;
     logic       b0, b1, b2;
@@ -93,18 +94,13 @@ module Tsamurai_Sprites (
     logic [7:0] dst_x;
     logic [2:0] pix_col;
 
-    assign px      = step[4:0] - 5'd30;
+    assign px      = step[4:0] - 5'd14;
     assign src_px  = s_flipx ? (5'd31 - px) : px;
     assign bit_sel = 3'd7 - src_px[2:0];
 
-    always_comb begin
-        unique case (src_px[4:3])
-            2'd0: begin b0 = p0_b0[bit_sel]; b1 = p1_b0[bit_sel]; b2 = p2_b0[bit_sel]; end
-            2'd1: begin b0 = p0_b1[bit_sel]; b1 = p1_b1[bit_sel]; b2 = p2_b1[bit_sel]; end
-            2'd2: begin b0 = p0_b2[bit_sel]; b1 = p1_b2[bit_sel]; b2 = p2_b2[bit_sel]; end
-            2'd3: begin b0 = p0_b3[bit_sel]; b1 = p1_b3[bit_sel]; b2 = p2_b3[bit_sel]; end
-        endcase
-    end
+    assign b0 = cur_p0[bit_sel];
+    assign b1 = cur_p1[bit_sel];
+    assign b2 = cur_p2[bit_sel];
 
     assign pix_col    = {b2, b1, b0};
     assign dst_x_full = sx + {5'd0, px};
@@ -119,7 +115,7 @@ module Tsamurai_Sprites (
             lb_we_a   = 1'b0;
             lb_addr_a = dst_x;
             lb_din_a  = {1'b0, s_color, pix_col};
-            if ((step >= 7'd30) && (step <= 7'd61)) begin
+            if ((step >= 7'd14) && (step <= 7'd45)) begin
                 if ((pix_col != 3'b000) && (dst_x_full >= 10'sd0) && (dst_x_full < 10'sd256)) begin
                     lb_we_a = 1'b1;
                 end
@@ -129,10 +125,10 @@ module Tsamurai_Sprites (
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            spr_idx <= 5'd31;
+            spr_idx <= is_vsgongf ? 5'd15 : 5'd31;
             step    <= 7'd0;
         end else if (h_cnt < 9'd256) begin
-            spr_idx <= 5'd31;
+            spr_idx <= is_vsgongf ? 5'd15 : 5'd31;
             step    <= 7'd0;
         end else begin
             case (step)
@@ -144,37 +140,46 @@ module Tsamurai_Sprites (
                 7'd5:  begin spr_b3 <= spr_ram_q; step <= 7'd6; end
                 7'd6: begin
                     if (!y_hit) begin
-                        step <= 7'd127;
+                        if (spr_idx != 5'd0) begin
+                            spr_idx <= spr_idx - 5'd1;
+                            step    <= 7'd0;
+                        end else begin
+                            step <= 7'd127;
+                        end
                     end else begin
-                        sp_gfx_addr <= {s_code, row[4:3], 2'd0, row[2:0]};
+                        sp_gfx_addr <= {s_code, row[4:3], s_flipx ? 2'd3 : 2'd0, row[2:0]};
                         step        <= 7'd7;
                     end
                 end
-                7'd12: begin
-                    p0_b0 <= sp_gfx_q[7:0]; p1_b0 <= sp_gfx_q[15:8]; p2_b0 <= sp_gfx_q[23:16];
-                    sp_gfx_addr <= {s_code, row[4:3], 2'd1, row[2:0]};
-                    step <= 7'd13;
+                7'd13: begin
+                    cur_p0 <= sp_gfx_q[7:0]; cur_p1 <= sp_gfx_q[15:8]; cur_p2 <= sp_gfx_q[23:16];
+                    sp_gfx_addr <= {s_code, row[4:3], s_flipx ? 2'd2 : 2'd1, row[2:0]};
+                    step <= 7'd14;
                 end
-                7'd18: begin
-                    p0_b1 <= sp_gfx_q[7:0]; p1_b1 <= sp_gfx_q[15:8]; p2_b1 <= sp_gfx_q[23:16];
-                    sp_gfx_addr <= {s_code, row[4:3], 2'd2, row[2:0]};
-                    step <= 7'd19;
+                7'd21: begin
+                    cur_p0 <= sp_gfx_q[7:0]; cur_p1 <= sp_gfx_q[15:8]; cur_p2 <= sp_gfx_q[23:16];
+                    sp_gfx_addr <= {s_code, row[4:3], s_flipx ? 2'd1 : 2'd2, row[2:0]};
+                    step <= 7'd22;
                 end
-                7'd24: begin
-                    p0_b2 <= sp_gfx_q[7:0]; p1_b2 <= sp_gfx_q[15:8]; p2_b2 <= sp_gfx_q[23:16];
-                    sp_gfx_addr <= {s_code, row[4:3], 2'd3, row[2:0]};
-                    step <= 7'd25;
+                7'd29: begin
+                    cur_p0 <= sp_gfx_q[7:0]; cur_p1 <= sp_gfx_q[15:8]; cur_p2 <= sp_gfx_q[23:16];
+                    sp_gfx_addr <= {s_code, row[4:3], s_flipx ? 2'd0 : 2'd3, row[2:0]};
+                    step <= 7'd30;
                 end
-                7'd30: begin
-                    p0_b3 <= sp_gfx_q[7:0]; p1_b3 <= sp_gfx_q[15:8]; p2_b3 <= sp_gfx_q[23:16];
-                    step <= 7'd31;
+                7'd37: begin
+                    cur_p0 <= sp_gfx_q[7:0]; cur_p1 <= sp_gfx_q[15:8]; cur_p2 <= sp_gfx_q[23:16];
+                    step <= 7'd38;
                 end
-                7'd62: step <= 7'd127;
-                7'd127: begin
+                7'd45: begin
                     if (spr_idx != 5'd0) begin
                         spr_idx <= spr_idx - 5'd1;
                         step    <= 7'd0;
+                    end else begin
+                        step <= 7'd127;
                     end
+                end
+                7'd127: begin
+                    // Warten auf nächsten HBlank
                 end
                 default: step <= step + 7'd1;
             endcase

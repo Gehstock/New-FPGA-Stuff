@@ -16,6 +16,8 @@ module Tsamurai_Top (
     input  logic [7:0]  aud3_rom_q,
     output logic [13:0] bg_gfx_addr,
     input  logic [23:0] bg_gfx_q,
+    output logic [12:0] fg_gfx_addr,
+    input  logic [23:0] fg_gfx_q,
     output logic [13:0] sp_gfx_addr,
     input  logic [23:0] sp_gfx_q,
     input  logic [7:0]  in_p1,
@@ -149,7 +151,6 @@ module Tsamurai_Top (
         .din_b(8'h00),
         .dout_b(vid_spr_ram_q)
     );
-
     logic        cpu_mreq_n, cpu_iorq_n, cpu_rd_n, cpu_wr_n;
     logic        sel_rom, sel_wram, sel_fg_vram, sel_fg_cram, sel_bg_vram, sel_spr_ram;
     logic        sel_prot, sel_io_rd, sel_io_wr, sel_latch;
@@ -370,7 +371,8 @@ module Tsamurai_Top (
     );
 
     logic main_ay_wr;
-    assign main_ay_wr = (!cpu_iorq_n) && (!cpu_wr_n) && (cpu_addr[7:1] == 7'd0);
+     assign main_ay_wr = (!cpu_iorq_n) && (!cpu_wr_n) && (cpu_addr[7:1] == 7'd0);
+
 
     Tsamurai_Audio audio_inst (
         .clk(clk),
@@ -407,6 +409,8 @@ module Tsamurai_Top (
         .ioctl_dout(ioctl_dout),
         .bg_gfx_addr(bg_gfx_addr),
         .bg_gfx_q(bg_gfx_q),
+        .fg_gfx_addr(fg_gfx_addr),
+        .fg_gfx_q(fg_gfx_q),
         .sp_gfx_addr(sp_gfx_addr),
         .sp_gfx_q(sp_gfx_q),
         .flip_screen(flip_screen_latch ^ flip_dip),
@@ -417,21 +421,20 @@ module Tsamurai_Top (
         .bg_color(bg_color_reg),
         .vsgongf_color(vsgongf_color_reg),
         .bg_vram_addr(vid_bg_vram_addr),
-        .bg_vram_q(vid_bg_vram_q),
-        .fg_vram_addr(vid_fg_vram_addr),
-        .fg_vram_q(vid_fg_vram_q),
-        .fg_cram_addr(vid_fg_cram_addr),
-        .fg_cram_q(vid_fg_cram_q),
-        .spr_ram_addr(vid_spr_ram_addr),
-        .spr_ram_q(vid_spr_ram_q),
-        .Video_R(Video_R),
-        .Video_G(Video_G),
-        .Video_B(Video_B),
-        .Video_HS(Video_HS),
-        .Video_VS(Video_VS),
-        .Video_HB(Video_HB),
-        .Video_VB(Video_VB),
-        .vblank_irq(vblank_irq)
-    );
-
+.bg_vram_q(vid_bg_vram_q),
+.fg_vram_addr(vid_fg_vram_addr),
+.fg_vram_q(vid_fg_vram_q),
+.fg_cram_addr(vid_fg_cram_addr),
+.fg_cram_q(vid_fg_cram_q),
+.spr_ram_addr(vid_spr_ram_addr),
+.spr_ram_q(vid_spr_ram_q),
+.Video_R(Video_R),
+.Video_G(Video_G),
+.Video_B(Video_B),
+.Video_HS(Video_HS),
+.Video_VS(Video_VS),
+.Video_HB(Video_HB),
+.Video_VB(Video_VB),
+.vblank_irq(vblank_irq)
+);
 endmodule

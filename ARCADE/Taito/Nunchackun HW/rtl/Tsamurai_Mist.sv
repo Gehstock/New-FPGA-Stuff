@@ -127,6 +127,9 @@ module Tsamurai_Mist (
     wire [24:0] dl_bg_p0 = ioctl_addr - 25'h1C000;
     wire [24:0] dl_bg_p1 = ioctl_addr - 25'h20000;
     wire [24:0] dl_bg_p2 = ioctl_addr - 25'h24000;
+    wire [24:0] dl_fg_p0 = ioctl_addr - 25'h28000;
+    wire [24:0] dl_fg_p1 = ioctl_addr - 25'h2A000;
+    wire [24:0] dl_fg_p2 = ioctl_addr - 25'h2C000;
     wire [24:0] dl_sp_p0 = ioctl_addr - 25'h2E000;
     wire [24:0] dl_sp_p1 = ioctl_addr - 25'h32000;
     wire [24:0] dl_sp_p2 = ioctl_addr - 25'h36000;
@@ -153,6 +156,21 @@ module Tsamurai_Mist (
                 port2_ds  <= 2'b01;
                 port2_d   <= {8'h00, ioctl_dout};
                 port2_req <= ~port2_req;
+            end else if ((ioctl_addr >= 25'h28000) && (ioctl_addr <= 25'h29FFF)) begin
+                port2_a   <= {6'd0, 2'b01, 1'b0, dl_fg_p0[12:0], 1'b0};
+                port2_ds  <= 2'b01;
+                port2_d   <= {8'h00, ioctl_dout};
+                port2_req <= ~port2_req;
+            end else if ((ioctl_addr >= 25'h2A000) && (ioctl_addr <= 25'h2BFFF)) begin
+                port2_a   <= {6'd0, 2'b01, 1'b0, dl_fg_p1[12:0], 1'b0};
+                port2_ds  <= 2'b10;
+                port2_d   <= {ioctl_dout, 8'h00};
+                port2_req <= ~port2_req;
+            end else if ((ioctl_addr >= 25'h2C000) && (ioctl_addr <= 25'h2DFFF)) begin
+                port2_a   <= {6'd0, 2'b01, 1'b0, dl_fg_p2[12:0], 1'b1};
+                port2_ds  <= 2'b01;
+                port2_d   <= {8'h00, ioctl_dout};
+                port2_req <= ~port2_req;
             end else if ((ioctl_addr >= 25'h2E000) && (ioctl_addr <= 25'h31FFF)) begin
                 port2_a   <= {6'd0, 2'b10, dl_sp_p0[13:0], 1'b0};
                 port2_ds  <= 2'b01;
@@ -171,7 +189,6 @@ module Tsamurai_Mist (
             end
         end
     end
-
     wire [15:0] main_rom_addr;
     wire [15:0] main_rom_q16;
     wire [15:0] aud1_rom_addr;
@@ -183,6 +200,8 @@ module Tsamurai_Mist (
 
     wire [13:0] bg_gfx_addr;
     wire [31:0] bg_gfx_q32;
+    wire [12:0] fg_gfx_addr;
+    wire [31:0] fg_gfx_q32;
     wire [13:0] sp_gfx_addr;
     wire [31:0] sp_gfx_q32;
 
@@ -192,10 +211,11 @@ module Tsamurai_Mist (
     wire [16:1] sdram_cpu4_addr = 16'hA000 + {2'd0, aud3_rom_addr[14:1]};
 
     wire [17:2] sdram_bg_addr   = {2'b00, bg_gfx_addr};
+    wire [17:2] sdram_fg_addr   = {2'b01, 1'b0, fg_gfx_addr};
     wire [17:2] sdram_sp_addr   = {2'b10, sp_gfx_addr};
 
     sdramX7 #(
-        .MHZ(16'd120)
+        .MHZ(96)
     ) sdram_inst (
         .SDRAM_DQ(SDRAM_DQ),
         .SDRAM_A(SDRAM_A),
@@ -236,8 +256,8 @@ module Tsamurai_Mist (
 
         .bg_addr(sdram_bg_addr),
         .bg_q(bg_gfx_q32),
-        .fg_addr(16'd0),
-        .fg_q(),
+        .fg_addr(sdram_fg_addr),
+        .fg_q(fg_gfx_q32),
         .sp_addr(sdram_sp_addr),
         .sp_q(sp_gfx_q32)
     );
@@ -306,7 +326,7 @@ module Tsamurai_Mist (
                 in_dsw1 = {1'b0, 1'b0, 3'b000, 3'b000};
                 in_dsw2 = {1'b1, cabinet, diff, bonus, lives};
             end
-            4'd3: begin
+            4'd3, 4'd5: begin
                 in_dsw1 = {cabinet, 1'b0, 3'b000, 3'b000};
                 in_dsw2 = 8'h00;
             end
@@ -342,6 +362,8 @@ module Tsamurai_Mist (
         .aud3_rom_q(aud3_rom_dout),
         .bg_gfx_addr(bg_gfx_addr),
         .bg_gfx_q(bg_gfx_q32[23:0]),
+        .fg_gfx_addr(fg_gfx_addr),
+        .fg_gfx_q(fg_gfx_q32[23:0]),
         .sp_gfx_addr(sp_gfx_addr),
         .sp_gfx_q(sp_gfx_q32[23:0]),
         .in_p1(in_p1),
@@ -403,4 +425,3 @@ module Tsamurai_Mist (
     assign AUDIO_R = dac_out;
 
 endmodule
-

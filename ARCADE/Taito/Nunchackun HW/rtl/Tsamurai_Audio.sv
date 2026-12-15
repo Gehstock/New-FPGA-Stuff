@@ -25,7 +25,7 @@ module Tsamurai_Audio (
     logic is_m660;
     logic is_vsgongf;
     assign is_m660    = (core_mod == 4'd1) || (core_mod == 4'd2);
-    assign is_vsgongf = (core_mod == 4'd3);
+    assign is_vsgongf = (core_mod == 4'd3) || (core_mod == 4'd5);
 
     logic [7:0] latch1, latch2, latch3;
     logic       irq1, irq2, irq3;
@@ -85,9 +85,10 @@ module Tsamurai_Audio (
         sel1_clr = 1'b0;
         sel1_dac = 1'b0;
         if (!cpu1_mreq_n) begin
-            if (is_vsgongf) begin
+        if (is_vsgongf) begin
                 sel1_ram = (cpu1_addr[15:10] == 6'b0110_00);
                 sel1_cmd = (cpu1_addr == 16'h8000);
+                sel1_clr = (cpu1_addr == 16'h8001);
                 sel1_dac = (cpu1_addr == 16'hA000);
             end else if (is_m660) begin
                 sel1_ram = (cpu1_addr[15:11] == 5'b1000_0);
@@ -162,10 +163,31 @@ module Tsamurai_Audio (
         else if (sel3_cmd) cpu3_din = latch3;
         else               cpu3_din = 8'hFF;
     end
+    logic [7:0]  dac1_reg, dac2_reg;
+    logic [7:0]  vsgongf_nmi_cnt;
+    logic        vblank_d;
 
-    logic [7:0] dac1_reg, dac2_reg;
-    logic [7:0] vsgongf_nmi_cnt;
-    logic       vblank_d;
+    logic [14:0] nmi_180hz_cnt;
+    logic        tick_180hz;
+    logic        nmi3_m660;
+    logic [4:0]  nmi3_cnt;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            nmi_180hz_cnt <= 15'd0;
+            tick_180hz    <= 1'b0;
+        end else if (ce_3m) begin
+            if (nmi_180hz_cnt == 15'd16665) begin
+                nmi_180hz_cnt <= 15'd0;
+                tick_180hz    <= 1'b1;
+            end else begin
+                nmi_180hz_cnt <= nmi_180hz_cnt + 15'd1;
+                tick_180hz    <= 1'b0;
+            end
+        end else begin
+            tick_180hz <= 1'b0;
+        end
+    end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -178,6 +200,8 @@ module Tsamurai_Audio (
             nmi1_vsgongf    <= 1'b0;
             vsgongf_nmi_en  <= 1'b0;
             vsgongf_nmi_cnt <= 8'd0;
+            nmi3_m660       <= 1'b0;
+            nmi3_cnt        <= 5'd0;
             vblank_d        <= 1'b0;
             dac1_reg        <= 8'h80;
             dac2_reg        <= 8'h80;
@@ -186,8 +210,12 @@ module Tsamurai_Audio (
 
             if (cmd1_wr) begin
                 latch1 <= cmd1_data;
-                if (is_vsgongf) nmi1_vsgongf <= 1'b1;
-                else            irq1         <= 1'b1;
+                if (is_vsgongf) begin
+                    nmi1_vsgongf    <= 1'b1;
+                    vsgongf_nmi_cnt <= 8'd0;
+                end else begin
+                    irq1 <= 1'b1;
+                end
             end
             if (cmd2_wr) begin
                 latch2 <= cmd2_data;
@@ -208,22 +236,32 @@ module Tsamurai_Audio (
 
                 if (sel1_dac && !cpu1_wr_n)     dac1_reg <= cpu1_dout;
                 if (sel2_dac && !cpu2_wr_n)     dac2_reg <= cpu2_dout;
-
-                if (is_vsgongf && sel1_cmd && !cpu1_wr_n) begin
-                    vsgongf_nmi_en <= cpu1_dout[0];
-                end
+            if (is_vsgongf && sel1_cmd && !cpu1_wr_n) begin
+                vsgongf_nmi_en <= cpu1_dout[0];
             end
 
-            if (vblank_irq && !vblank_d) begin
-                if (is_vsgongf) begin
-                    if (vsgongf_nmi_en) nmi1_vsgongf <= 1'b1;
-                end
+
+            end
+            if (is_vsgongf && tick_180hz && vsgongf_nmi_en) begin
+                nmi1_vsgongf    <= 1'b1;
+                vsgongf_nmi_cnt <= 8'd0;
             end else if (ce_3m && nmi1_vsgongf) begin
                 if (vsgongf_nmi_cnt == 8'd16) begin
                     nmi1_vsgongf    <= 1'b0;
                     vsgongf_nmi_cnt <= 8'd0;
                 end else begin
                     vsgongf_nmi_cnt <= vsgongf_nmi_cnt + 8'd1;
+                end
+            end
+            if (vblank_irq && !vblank_d) begin
+                nmi3_m660 <= 1'b1;
+                nmi3_cnt  <= 5'd0;
+            end else if (ce_3m && nmi3_m660) begin
+                if (nmi3_cnt == 5'd16) begin
+                    nmi3_m660 <= 1'b0;
+                    nmi3_cnt  <= 5'd0;
+                end else begin
+                    nmi3_cnt <= nmi3_cnt + 5'd1;
                 end
             end
         end
@@ -289,7 +327,7 @@ module Tsamurai_Audio (
         .CEN(ce_3m),
         .WAIT_n(1'b1),
         .INT_n(~irq3),
-        .NMI_n(~vblank_irq),
+        .NMI_n(~nmi3_m660),
         .BUSRQ_n(1'b1),
         .M1_n(cpu3_m1_n),
         .MREQ_n(cpu3_mreq_n),
@@ -308,17 +346,22 @@ module Tsamurai_Audio (
     logic [7:0] ay_din;
     logic [9:0] ay_sound;
 
-    always_comb begin
-        if (is_m660) begin
-            ay_bdir = (!cpu3_iorq_n) && (!cpu3_wr_n) && (cpu3_addr[7:1] == 7'd0);
-            ay_bc1  = (!cpu3_iorq_n) && (!cpu3_wr_n) && (cpu3_addr[7:0] == 8'd0);
-            ay_din  = cpu3_dout;
-        end else begin
-            ay_bdir = main_ay_wr;
-            ay_bc1  = main_ay_wr && (!main_ay_addr);
-            ay_din  = main_ay_dout;
-        end
+always_comb begin
+    if (is_m660) begin
+        ay_bdir = (!cpu3_iorq_n) && (!cpu3_wr_n) && (cpu3_addr[7:1] == 7'd0);
+        ay_bc1  = (!cpu3_iorq_n) && (!cpu3_wr_n) && (cpu3_addr[7:0] == 8'd0);
+        ay_din  = cpu3_dout;
+    end else if (is_vsgongf) begin
+        ay_bdir = (!cpu1_iorq_n) && (!cpu1_wr_n) && (cpu1_addr[7:1] == 7'd0);
+        ay_bc1  = (!cpu1_iorq_n) && (!cpu1_wr_n) && (cpu1_addr[7:0] == 8'd0);
+        ay_din  = cpu1_dout;
+    end else begin
+        ay_bdir = main_ay_wr;
+        ay_bc1  = main_ay_wr && (!main_ay_addr);
+        ay_din  = main_ay_dout;
     end
+end
+
 
     YM2149 #(
         .MIXER_VOLTABLE(1'b1),
