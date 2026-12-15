@@ -1,0 +1,44 @@
+<misterromdescription>
+    <name>Vs. Gong Fight</name>
+    <mameversion>0250</mameversion>
+    <setname>vsgongf</setname>
+    <year>1984</year>
+    <manufacturer>Kaneko</manufacturer>
+    <category>Sports / Boxing</category>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>3</part></rom>
+
+    <rom index="0" zip="vsgongf.zip" md5="none">
+        <part name="1.5a"/>
+        <part name="2"/>
+        <part name="3.5d"/>
+        <part name="4.5f"/>
+        <part repeat="0x4000">00</part>
+
+        <part name="6.5n"/>
+        <part name="5.5l"/>
+
+        <part repeat="0x4000">00</part>
+        <part repeat="0x8000">00</part>
+
+        <part repeat="0xC000">00</part>
+
+        <part name="7.6f"/>
+        <part repeat="0x1000">00</part>
+        <part name="8.7f"/>
+        <part repeat="0x1000">00</part>
+        <part name="9.8f"/>
+        <part repeat="0x1000">00</part>
+
+        <part name="13.15j"/>
+        <part repeat="0x2000">00</part>
+        <part name="14.15h"/>
+        <part repeat="0x2000">00</part>
+        <part name="15.15f"/>
+        <part repeat="0x2000">00</part>
+
+        <part name="clr.6s"/>
+        <part name="clr.6r"/>
+        <part name="clr.6p"/>
+    </rom>
+</misterromdescription>

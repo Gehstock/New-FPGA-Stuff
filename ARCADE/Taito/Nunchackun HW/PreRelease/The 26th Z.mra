@@ -1,0 +1,42 @@
+<misterromdescription>
+    <name>The 26th Z</name>
+    <mameversion>0250</mameversion>
+    <setname>the26thz</setname>
+    <year>1986</year>
+    <manufacturer>Woodplace Inc.</manufacturer>
+    <category>Shoot 'em up</category>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>2</part></rom>
+
+    <rom index="0" zip="the26thz.zip|m660.zip" md5="none">
+        <part name="a72_01.3r"/>
+        <part name="a72_02.3t"/>
+        <part name="a72_03.3v"/>
+
+        <part name="a72_16.4n"/>
+
+        <part name="a72_15.4j"/>
+
+        <part name="a72_14.4e"/>
+        <part name="a72_13.4d"/>
+
+        <part name="a72_04.10a"/>
+        <part name="a72_05.10b"/>
+        <part name="a72_06.10d"/>
+
+        <part name="a72_10.11n"/>
+        <part repeat="0x1000">00</part>
+        <part name="a72_11.11q"/>
+        <part repeat="0x1000">00</part>
+        <part name="a72_12.11r"/>
+        <part repeat="0x1000">00</part>
+
+        <part name="a72_07.12h"/>
+        <part name="a72_08.12j"/>
+        <part name="a72_09.12k"/>
+
+        <part name="a72_17.2k"/>
+        <part name="a72_18.2l"/>
+        <part name="a72_19.2m"/>
+    </rom>
+</misterromdescription>

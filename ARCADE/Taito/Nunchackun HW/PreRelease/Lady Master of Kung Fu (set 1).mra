@@ -1,0 +1,46 @@
+<misterromdescription>
+    <name>Lady Master of Kung Fu (set 1)</name>
+    <mameversion>0250</mameversion>
+    <setname>ladymstr</setname>
+    <year>1985</year>
+    <manufacturer>Kaneko / Taito</manufacturer>
+    <category>Beat 'em up</category>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>0</part></rom>
+
+    <rom index="0" zip="ladymstr.zip" md5="none">
+        <part name="a49-01-1.3r"/>
+        <part name="a49-02.3t"/>
+        <part name="a49-03.3v"/>
+
+        <part name="a49-14.4e"/>
+        <part name="a49-15.4c"/>
+
+        <part name="a49-13.4j"/>
+        <part repeat="0x2000">00</part>
+
+        <part repeat="0x8000">00</part>
+
+        <part name="a49-04.10a"/>
+        <part repeat="0x2000">00</part>
+        <part name="a49-05.10c"/>
+        <part repeat="0x2000">00</part>
+        <part name="a49-06.10d"/>
+        <part repeat="0x2000">00</part>
+
+        <part name="a49-10.11n"/>
+        <part repeat="0x1000">00</part>
+        <part name="a49-11.11q"/>
+        <part repeat="0x1000">00</part>
+        <part name="a49-12.11r"/>
+        <part repeat="0x1000">00</part>
+
+        <part name="a49-07.12h"/>
+        <part name="a49-08.12j"/>
+        <part name="a49-09.12k"/>
+
+        <part name="a49-16.2j"/>
+        <part name="a49-17.2l"/>
+        <part name="a49-18.2m"/>
+    </rom>
+</misterromdescription>

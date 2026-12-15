@@ -1,0 +1,38 @@
+<misterromdescription>
+    <name>The Alphax Z</name>
+    <mameversion>0250</mameversion>
+    <setname>alphaxz</setname>
+    <year>1986</year>
+    <manufacturer>Woodplace Inc.</manufacturer>
+    <category>Shoot 'em up</category>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>2</part></rom>
+
+    <rom index="0" zip="alphaxz.zip|m660.zip" md5="none">
+        <part name="az-01.bin"/>
+        <part name="az-02.bin"/>
+        <part name="az-03.bin"/>
+
+        <part name="14.4n"/>
+
+        <part name="13.4j"/>
+
+        <part name="660x.bin"/>
+
+        <part name="az-04.bin"/>
+        <part name="az-05.bin"/>
+        <part name="az-06.bin"/>
+
+        <part name="az-10.bin"/>
+        <part name="az-11.bin"/>
+        <part name="az-12.bin"/>
+
+        <part name="az-07.bin"/>
+        <part name="az-08.bin"/>
+        <part name="az-09.bin"/>
+
+        <part name="4r.bpr"/>
+        <part name="4p.bpr"/>
+        <part name="5r.bpr"/>
+    </rom>
+</misterromdescription>

@@ -1,0 +1,38 @@
+<misterromdescription>
+    <name>Mission 660 (US)</name>
+    <mameversion>0250</mameversion>
+    <setname>m660</setname>
+    <year>1986</year>
+    <manufacturer>Woodplace Inc. (Taito America License)</manufacturer>
+    <category>Shoot 'em up</category>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>1</part></rom>
+
+    <rom index="0" zip="m660.zip" md5="none">
+        <part name="660l.bin"/>
+        <part name="660m.bin"/>
+        <part name="660n.bin"/>
+
+        <part name="14.4n"/>
+
+        <part name="13.4j"/>
+
+        <part name="660x.bin"/>
+
+        <part name="4.7k"/>
+        <part name="5.6k"/>
+        <part name="6.5k"/>
+
+        <part name="660u.bin"/>
+        <part name="660v.bin"/>
+        <part name="660w.bin"/>
+
+        <part name="7.15e"/>
+        <part name="8.15d"/>
+        <part name="9.15b"/>
+
+        <part name="4r.bpr"/>
+        <part name="4p.bpr"/>
+        <part name="5r.bpr"/>
+    </rom>
+</misterromdescription>

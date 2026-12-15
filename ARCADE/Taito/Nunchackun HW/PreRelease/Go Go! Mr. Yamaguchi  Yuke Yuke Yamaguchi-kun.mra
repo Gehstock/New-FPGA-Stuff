@@ -1,0 +1,46 @@
+<misterromdescription>
+    <name>Go Go! Mr. Yamaguchi / Yuke Yuke Yamaguchi-kun</name>
+    <mameversion>0250</mameversion>
+    <setname>yamagchi</setname>
+    <year>1985</year>
+    <manufacturer>Kaneko / Taito</manufacturer>
+    <category>Action</category>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>0</part></rom>
+
+    <rom index="0" zip="yamagchi.zip" md5="none">
+        <part name="a38-01.3s"/>
+        <part name="a38-02.3t"/>
+        <part name="a38-03.3v"/>
+
+        <part name="a38-14.4e"/>
+        <part repeat="0x2000">00</part>
+
+        <part name="a38-13.4j"/>
+        <part repeat="0x2000">00</part>
+
+        <part repeat="0x8000">00</part>
+
+        <part name="a38-04.10a"/>
+        <part repeat="0x2000">00</part>
+        <part name="a38-05.10b"/>
+        <part repeat="0x2000">00</part>
+        <part name="a38-06.10d"/>
+        <part repeat="0x2000">00</part>
+
+        <part name="a38-10.11n"/>
+        <part repeat="0x1000">00</part>
+        <part name="a38-11.11p"/>
+        <part repeat="0x1000">00</part>
+        <part name="a38-12.11r"/>
+        <part repeat="0x1000">00</part>
+
+        <part name="a38-07.12h"/>
+        <part name="a38-08.12j"/>
+        <part name="a38-09.12l"/>
+
+        <part name="mb7114e.2k"/>
+        <part name="mb7114e.2l"/>
+        <part name="mb7114e.2m"/>
+    </rom>
+</misterromdescription>

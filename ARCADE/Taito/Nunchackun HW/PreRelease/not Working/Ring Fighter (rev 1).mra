@@ -1,0 +1,42 @@
+<misterromdescription>
+    <name>Ring Fighter (set 1)</name>
+    <mameversion>0250</mameversion>
+    <setname>ringfgt</setname>
+    <year>1984</year>
+    <manufacturer>Kaneko (Taito license)</manufacturer>
+    <category>Sports / Boxing</category>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>5</part></rom>
+
+    <rom index="0" zip="ringfgt.zip|vsgongf.zip" md5="none">
+        <part name="rft_04-1.5a"/>
+        <part name="rft_03-1.5c"/>
+        <part repeat="0x8000">00</part>
+
+        <part name="rft_01.5n"/>
+        <part name="rft_02.5l"/>
+
+        <part repeat="0x4000">00</part>
+        <part repeat="0x8000">00</part>
+
+        <part repeat="0xC000">00</part>
+
+        <part name="rft_05.6f"/>
+        <part repeat="0x1000">00</part>
+        <part name="rft_06.7f"/>
+        <part repeat="0x1000">00</part>
+        <part name="rft_07.8f"/>
+        <part repeat="0x1000">00</part>
+
+        <part name="rft_08.15j"/>
+        <part repeat="0x2000">00</part>
+        <part name="rft_09.15h"/>
+        <part repeat="0x2000">00</part>
+        <part name="rft_10.15f"/>
+        <part repeat="0x2000">00</part>
+
+        <part name="rft-11.6s"/>
+        <part name="rft-12.6r"/>
+        <part name="rft-13.6p"/>
+    </rom>
+</misterromdescription>

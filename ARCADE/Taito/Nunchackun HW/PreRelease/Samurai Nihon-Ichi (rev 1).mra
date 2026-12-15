@@ -1,0 +1,52 @@
+<misterromdescription>
+    <name>Samurai Nihon-Ichi (rev 1)</name>
+    <mameversion>0250</mameversion>
+    <setname>tsamurai</setname>
+    <year>1985</year>
+    <manufacturer>Kaneko / Taito</manufacturer>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>0</part></rom>
+    <rom index="0" zip="tsamurai.zip" md5="none">
+        <!-- Main CPU: 0x00000 - 0x0BFFF (48 KB) -->
+        <part name="a35-01-1.3r" crc="d09c8609"/>
+        <part name="a35-02-1.3t" crc="d0f2221c"/>
+        <part name="a35.03-1.3v" crc="eee8b0c9"/>
+
+        <!-- Audio CPU 1: 0x0C000 - 0x0FFFF (16 KB) -->
+        <part name="a35-14.4e"   crc="220e9c04"/>
+        <part name="a35-15.4c"   crc="1e0d1e33"/>
+
+        <!-- Audio CPU 2: 0x10000 - 0x13FFF (16 KB) -->
+        <part name="a35-13.4j"   crc="73feb0e2"/>
+        <part repeat="0x2000">00</part>
+
+        <!-- Audio CPU 3: 0x14000 - 0x1BFFF (32 KB, unbenutzt in MOD 0) -->
+        <part repeat="0x8000">00</part>
+
+        <!-- GFX1 Background: 0x1C000 - 0x27FFF (3x 16 KB) -->
+        <part name="a35-04.10a"  crc="b97ce9b1"/>
+        <part repeat="0x2000">00</part>
+        <part name="a35-05.10b"  crc="55a17b08"/>
+        <part repeat="0x2000">00</part>
+        <part name="a35-06.10d"  crc="f5ee6f8f"/>
+        <part repeat="0x2000">00</part>
+
+        <!-- GFX2 Foreground: 0x28000 - 0x2DFFF (3x 8 KB) -->
+        <part name="a35-10.11n"  crc="0b5a0c45"/>
+        <part repeat="0x1000">00</part>
+        <part name="a35-11.11q"  crc="93346d75"/>
+        <part repeat="0x1000">00</part>
+        <part name="a35-12.11r"  crc="f4c69d8a"/>
+        <part repeat="0x1000">00</part>
+
+        <!-- GFX3 Sprites: 0x2E000 - 0x39FFF (3x 16 KB) -->
+        <part name="a35-07.12h"  crc="38fc349f"/>
+        <part name="a35-08.12j"  crc="a07d6dc3"/>
+        <part name="a35-09.12k"  crc="c0784a0e"/>
+
+        <!-- PROMs: 0x3A000 - 0x3A2FF (3x 256 B) -->
+        <part name="a35-16.2j"   crc="72d8b332"/>
+        <part name="a35-17.2l"   crc="9bf1829e"/>
+        <part name="a35-18.2m"   crc="918e4732"/>
+    </rom>
+</misterromdescription>

@@ -1,0 +1,46 @@
+<misterromdescription>
+    <name>Nunchackun</name>
+    <mameversion>0250</mameversion>
+    <setname>nunchaku</setname>
+    <year>1985</year>
+    <manufacturer>Taito</manufacturer>
+    <category>Action</category>
+    <rbf>Tsamurai</rbf>
+    <rom index="1"><part>0</part></rom>
+
+    <rom index="0" zip="nunchaku.zip" md5="none">
+        <part name="nunchack.p1"/>
+        <part name="nunchack.p2"/>
+        <part name="nunchack.p3"/>
+
+        <part name="nunchack.m3"/>
+        <part name="nunchack.m4"/>
+
+        <part name="nunchack.m1"/>
+        <part name="nunchack.m2"/>
+
+        <part repeat="0x8000">00</part>
+
+        <part name="nunchack.b1"/>
+        <part repeat="0x2000">00</part>
+        <part name="nunchack.b2"/>
+        <part repeat="0x2000">00</part>
+        <part name="nunchack.b3"/>
+        <part repeat="0x2000">00</part>
+
+        <part name="nunchack.v1"/>
+        <part repeat="0x1000">00</part>
+        <part name="nunchack.v2"/>
+        <part repeat="0x1000">00</part>
+        <part name="nunchack.v3"/>
+        <part repeat="0x1000">00</part>
+
+        <part name="nunchack.c1"/>
+        <part name="nunchack.c2"/>
+        <part name="nunchack.c3"/>
+
+        <part name="nunchack.016"/>
+        <part name="nunchack.017"/>
+        <part name="nunchack.018"/>
+    </rom>
+</misterromdescription>
