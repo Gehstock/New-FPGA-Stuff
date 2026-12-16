@@ -393,9 +393,10 @@ end
     );
 
     logic signed [15:0] dac1_s, dac2_s, ay_s;
-    assign dac1_s = {{3{~dac1_reg[7]}}, dac1_reg[6:0], 6'd0};
-    assign dac2_s = is_vsgongf ? 16'sd0 : {{3{~dac2_reg[7]}}, dac2_reg[6:0], 6'd0};
-    assign ay_s   = {2'b00, ay_sound, 4'd0};
+assign dac1_s = {{3{~dac1_reg[7]}}, dac1_reg[6:0], 6'd0}; // -8192 bis +8128
+assign dac2_s = is_vsgongf ? 16'sd0 : {{3{~dac2_reg[7]}}, dac2_reg[6:0], 6'd0}; // -8192 bis +8128
+assign ay_s   = {3'b000, ay_sound, 3'd0}; // 0 bis +8184 (halbe Lautstärke)
+
 
     assign audio_out = dac1_s + dac2_s + ay_s;
 
