@@ -1,0 +1,61 @@
+<misterromdescription>
+    <name>Submarine (Sigma)</name>
+    <mameversion>0260</mameversion>
+    <setname>Sub</setname>
+    <mratimestamp>20261220000000</mratimestamp>
+    <year>1985</year>
+    <manufacturer>Sigma Enterprises Inc.</manufacturer>
+    <category>Shooter</category>
+    <rbf>SUBMAINE</rbf>
+
+    <rom index="0" zip="sub.zip" md5="none">
+        <!-- Main CPU (0x0000 - 0x9FFF = 40 KB) -->
+        <part name="temp 1 pos b6 27128.bin" crc="6875b31d"/>
+        <part name="temp 2 pos c6 27128.bin" crc="bc7f8f43"/>
+        <part name="temp 3 pos d6 2764.bin"  crc="3546c226"/>
+
+        <!-- Sound CPU (0x0000 - 0x1FFF = 8 KB) -->
+        <part name="m sound pos f14 2764.bin" crc="61536a97"/>
+
+        <!-- Tiles: 3 Bitplanes -> 64 KB (0x0C000 - 0x1BFFF) -->
+        <interleave output="32">
+            <part name="vram 1 pos f12 27128  version3.bin" crc="8d176ba0" map="0001"/>
+            <part name="vram 2 pos f14 27128  version3.bin" crc="0677cf3a" map="0010"/>
+            <part name="vram 3 pos f15 27128  version3.bin" crc="9a4cd1a0" map="0100"/>
+            <part name="vram 3 pos f15 27128  version3.bin" crc="9a4cd1a0" map="1000"/>
+        </interleave>
+
+        <!-- Sprites: 3 Bitplanes -> 64 KB (0x1C000 - 0x2BFFF) -->
+        <interleave output="32">
+            <part name="obj 1 pos h1 27128  version3.bin" crc="63173e65" map="0001"/>
+            <part name="obj 2 pos h3 27128  version3.bin" crc="3898d1a8" map="0010"/>
+            <part name="obj 3 pos h4 27128  version3.bin" crc="304e2145" map="0100"/>
+            <part name="obj 3 pos h4 27128  version3.bin" crc="304e2145" map="1000"/>
+        </interleave>
+
+        <!-- Color PROMs (RGB, je 256 Byte -> im MAME-Treiber A11=R, A10=G, A9=B) -->
+        <part name="prom pos a11 n82s129" crc="339afa95"/>
+        <part name="prom pos a10 n82s129" crc="3c834094"/>
+        <part name="prom pos a9 n82s129"  crc="8df9cefe"/>
+
+        <!-- Lookup Table PROMs (2x 512 Byte + 2x 256 Byte) -->
+        <part name="prom pos e5 n82s131" crc="0024b5dd"/>
+        <part name="prom pos c7 n82s129" crc="9072d259"/>
+        <part name="prom pos e4 n82s131" crc="307aa2cf"/>
+        <part name="prom pos c8 n82s129" crc="351e1ef8"/>
+    </rom>
+
+    <!-- DIP-Switches basierend auf INPUT_PORTS_START( sub ) -->
+    <!-- Byte 0 = DSW0 (default 0x1F), Byte 1 = DSW1 (default 0xFC) -->
+    <switches default="1F,FC">
+        <!-- DSW0 -->
+        <dip name="DSWC" bits="0" ids="On,Off"/>
+        <dip name="Coinage" bits="4,7" ids="Free Play,1C/1C,2C/1C,1C/2C,3C/1C,2C/3C,4C/5C,1C/3C,1C/5C,1C/6C,1C/3C,1C/5C,1C/6C,1C/1C,1C/2C,1C/4C"/>
+
+        <!-- DSW1 (Bits 8..15) -->
+        <dip name="Lives" bits="8,9" ids="3,4,5,6"/>
+        <dip name="Flip Screen" bits="12" ids="On,Off"/>
+        <dip name="Cabinet" bits="13" ids="Cocktail,Upright"/>
+        <dip name="Demo Sounds" bits="14" ids="Off,On"/>
+    </switches>
+</misterromdescription>

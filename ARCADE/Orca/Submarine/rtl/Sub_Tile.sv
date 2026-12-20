@@ -15,6 +15,8 @@ module Sub_Tile (
     output logic [6:0]  tile_color
 );
 
+    logic [8:0]  raw_hc;
+    logic [8:0]  eff_hc;
     logic [2:0]  step;
     logic [4:0]  fetch_col;
     logic [7:0]  scroll_reg;
@@ -32,8 +34,10 @@ module Sub_Tile (
     logic [7:0]  rom0_data, rom1_data, rom2_data;
 
     always_comb begin
-        step          = flip_screen ? ~mod_hc[2:0] : mod_hc[2:0];
-        fetch_col     = flip_screen ? (mod_hc[7:3] - 5'd1) : (mod_hc[7:3] + 5'd1);
+        raw_hc        = flip_screen ? (9'd255 - mod_hc) : mod_hc;
+        eff_hc        = (raw_hc >= 9'd376) ? (raw_hc - 9'd376) : (raw_hc + 9'd8);
+        step          = eff_hc[2:0];
+        fetch_col     = flip_screen ? (5'd31 - eff_hc[7:3]) : eff_hc[7:3];
         scroll_addr   = fetch_col;
         scroll_vc     = flip_screen ? (mod_vc[7:0] - scroll_reg) : (mod_vc[7:0] + scroll_reg);
         vram_addr     = {scroll_vc[7:3], fetch_col};
@@ -72,4 +76,4 @@ module Sub_Tile (
         end
     end
 
-endmodule
+endmodule 

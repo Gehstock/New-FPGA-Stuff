@@ -1,4 +1,3 @@
-//`define USE_BRAM
 module Sub_Sprite (
     input  logic        clk_sys,
     input  logic        ce_pix,

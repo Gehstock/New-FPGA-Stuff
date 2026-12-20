@@ -43,7 +43,7 @@ module Submarine (
     localparam CONF_STR = {
         "Submarine;;",
         "O12,Lives,3,4,5,6;",
-        "O3,Cabinet,Upright,Cocktail;",
+//        "O3,Cabinet,Upright,Cocktail;",
         "O4,Demo Sounds,On,Off;",
         "O5,Coinage,1C_1C,Free Play;",
         "O78,Scandoubler Fx,None,CRT 25%,CRT 50%,CRT 75%;",
@@ -94,6 +94,10 @@ module Submarine (
     Sub_Top sub_top_inst (
         .clk_sys      (clk_cor),
         .reset        (reset),
+        .ioctl_clk    (clk_sys),
+        .ioctl_wr     (ioctl_wr && (ioctl_index == 8'd0)),
+        .ioctl_addr   (ioctl_addr),
+        .ioctl_dout   (ioctl_dout),
         .in0_pins     (in0_pins),
         .in1_pins     (in1_pins),
         .dsw0_pins    (dsw0),
@@ -158,41 +162,52 @@ module Submarine (
         .status             (status)
     );
 
-    sdram sdram (
-        .*,
-        .init_n   (locked),
-        .clk      (clk_sys),
-        .clkref   (clk_cor),
+    sdramX7 #(
+        .MHZ(74)
+    ) sdram (
+        .SDRAM_DQ   (SDRAM_DQ),
+        .SDRAM_A    (SDRAM_A),
+        .SDRAM_DQML (SDRAM_DQML),
+        .SDRAM_DQMH (SDRAM_DQMH),
+        .SDRAM_BA   (SDRAM_BA),
+        .SDRAM_nCS  (SDRAM_nCS),
+        .SDRAM_nWE  (SDRAM_nWE),
+        .SDRAM_nRAS (SDRAM_nRAS),
+        .SDRAM_nCAS (SDRAM_nCAS),
+        .init_n     (locked),
+        .clk        (clk_sys),
 
-        .port1_req(port1_req),
-        .port1_ack(),
-        .port1_we (ioctl_downl && (ioctl_addr < 25'h0D000)),
-        .port1_a  (ioctl_addr[23:1]),
-        .port1_ds ({ioctl_addr[0], ~ioctl_addr[0]}),
-        .port1_d  ({ioctl_dout, ioctl_dout}),
-        .port1_q  (),
+        .port1_req  (port1_req),
+        .port1_ack  (),
+        .port1_we   (ioctl_downl && (ioctl_addr < 25'h0C000)),
+        .port1_a    (ioctl_addr[23:1]),
+        .port1_ds   ({ioctl_addr[0], ~ioctl_addr[0]}),
+        .port1_d    ({ioctl_dout, ioctl_dout}),
+        .port1_q    (),
 
-        .cpu1_addr(reset ? 17'h1ffff : {1'b0, mrom_addr[15:1]}),
-        .cpu1_q   (mrom_do),
-        .cpu1_qa  (),
-        .cpu2_addr(reset ? 17'h1ffff : (17'h05800 + {5'd0, srom_addr[12:1]})),
-        .cpu2_q   (srom_do),
-        .cpu2_qa  (),
+        .cpu1_addr  (reset ? 16'hFFFF : mrom_addr[15:1]),
+        .cpu1_q     (mrom_do),
+        .cpu2_addr  (reset ? 16'hFFFF : (16'h5000 + {4'd0, srom_addr[12:1]})),
+        .cpu2_q     (srom_do),
+        .cpu3_addr  (16'hFFFF),
+        .cpu3_q     (),
+        .cpu4_addr  (16'hFFFF),
+        .cpu4_q     (),
 
-        .port2_req(port2_req),
-        .port2_ack(),
-        .port2_we (ioctl_downl && (ioctl_addr >= 25'h0D000)),
-        .port2_a  (ioctl_addr >= 25'h0D000 ? (ioctl_addr[23:1] - 23'h06800) : 23'd0),
-        .port2_ds ({ioctl_addr[0], ~ioctl_addr[0]}),
-        .port2_d  ({ioctl_dout, ioctl_dout}),
-        .port2_q  (),
+        .port2_req  (port2_req),
+        .port2_ack  (),
+        .port2_we   (ioctl_downl && (ioctl_addr >= 25'h0C000) && (ioctl_addr < 25'h2C000)),
+        .port2_a    ((ioctl_addr >= 25'h0C000) ? (ioctl_addr[23:1] - 23'h06000) : 23'd0),
+        .port2_ds   ({ioctl_addr[0], ~ioctl_addr[0]}),
+        .port2_d    ({ioctl_dout, ioctl_dout}),
+        .port2_q    (),
 
-        .chr1_addr(reset ? 18'h3ffff : {4'd0, tile_rom_addr[14:1]}),
-        .chr1_q   (tile_rom_do_32),
-        .chr2_addr(18'h3ffff),
-        .chr2_q   (),
-        .sp_addr  (reset ? 18'h3ffff : (18'h04000 + {4'd0, spr_rom_addr})),
-        .sp_q     (spr_rom_do)
+        .bg_addr    (reset ? 18'h3FFFF : {4'd0, tile_rom_addr[14:1]}),
+        .bg_q       (tile_rom_do_32),
+        .fg_addr    (18'h3FFFF),
+        .fg_q       (),
+        .sp_addr    (reset ? 18'h3FFFF : (18'h04000 + {4'd0, spr_rom_addr})),
+        .sp_q       (spr_rom_do)
     );
 
     data_io data_io (
@@ -211,10 +226,12 @@ module Submarine (
     always_ff @(posedge clk_sys) begin
         logic ioctl_wr_last = 1'b0;
         ioctl_wr_last <= ioctl_wr;
-        if (ioctl_downl) begin
+        if (ioctl_downl && (ioctl_index == 8'd0)) begin
             if (~ioctl_wr_last && ioctl_wr) begin
-                port1_req <= ~port1_req;
-                port2_req <= ~port2_req;
+                if (ioctl_addr < 25'h0C000)
+                    port1_req <= ~port1_req;
+                else if (ioctl_addr < 25'h2C000)
+                    port2_req <= ~port2_req;
             end
         end
     end
@@ -250,3 +267,4 @@ module Submarine (
     );
 
 endmodule
+

@@ -1,6 +1,10 @@
 module Sub_Top (
     input  logic        clk_sys,
     input  logic        reset,
+    input  logic        ioctl_clk,
+    input  logic        ioctl_wr,
+    input  logic [24:0] ioctl_addr,
+    input  logic [7:0]  ioctl_dout,
     input  logic [7:0]  in0_pins,
     input  logic [7:0]  in1_pins,
     input  logic [7:0]  dsw0_pins,

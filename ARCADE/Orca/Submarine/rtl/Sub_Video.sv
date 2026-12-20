@@ -90,7 +90,7 @@ module Sub_Video (
         blank         = hblank || vblank;
         hblank        = (hc >= H_ACTIVE);
         vblank        = (vc < V_START) || (vc >= V_END);
-        hsync         = ~((hc >= (H_ACTIVE + H_FRONT)) && (hc < (H_ACTIVE + H_FRONT + H_SYNC)));
+        hsync         = ~((hc >= (H_ACTIVE + H_FRONT)+2) && (hc < (H_ACTIVE + H_FRONT + H_SYNC)+2));
         vsync         = ~((vc >= (V_END + V_FRONT)) && (vc < (V_END + V_FRONT + V_SYNC)));
 
         next_vc       = (vc == V_TOTAL - 1) ? 9'd0 : (vc + 9'd1);
