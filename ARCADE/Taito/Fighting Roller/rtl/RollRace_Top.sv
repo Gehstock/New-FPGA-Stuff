@@ -248,16 +248,30 @@ module RollRace_Top (
         .b              ( b                               )
     );
 	 
-
     logic [15:0] ec_active;
+    logic [15:0] ec_wr;
+    logic        ec_cs_wr;
+    logic        ec_cs_wr_d;
+
+    assign ec_cs_wr = !m_mreq_n && !m_wr_n && (m_addr[15:4] == 12'hEC0);
 
     always_ff @(posedge clk_sys or posedge reset) begin
         if (reset) begin
-            ec_active <= 16'd0;
-        end else if (cen_cpu && !m_mreq_n && !m_wr_n && (m_addr[15:4] == 12'hEC0)) begin
-            ec_active[m_addr[3:0]] <= (m_dout != 8'h00);
+            ec_active  <= 16'd0;
+            ec_wr      <= 16'd0;
+            ec_cs_wr_d <= 1'b0;
+        end else begin
+            ec_cs_wr_d <= ec_cs_wr;
+            ec_wr      <= 16'd0;
+            if (!ec_cs_wr_d && ec_cs_wr) begin
+                ec_active[m_addr[3:0]] <= (m_dout != 8'h00);
+                if (m_dout != 8'h00) begin
+                    ec_wr[m_addr[3:0]] <= 1'b1;
+                end
+            end
         end
     end
+
 
     RollRace_Audio audio_inst (
         .clk_sys        ( clk_sys        ),
@@ -271,6 +285,7 @@ module RollRace_Top (
         .soundlatch_din ( soundlatch_din ),
         .soundlatch_wr  ( soundlatch_wr  ),
         .ec_active      ( ec_active      ),
+		  .ec_wr				( ec_wr          ),
         .audio_l        ( audio_l        ),
         .audio_r        ( audio_r        )
     );

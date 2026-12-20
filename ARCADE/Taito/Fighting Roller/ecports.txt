@@ -1,8 +1,28 @@
-	• 0xEC01 (0xCC81): Collision
-	• 0xEC02 (0xCC82): Punch
-	• 0xEC03 (0xCC83): Jump
-	• 0xEC04 (0xCC84): Landing Ramp
-	• 0xEC05 (0xCC85): Bonus
-	• 0xEC06 (0xCC86): Time warning / Tick
-	• 0xEC07 (0xCC87): Fall
-	• 0xEC08 / 0xEC09 (0xCC88 / 0xCC89): Extra-Crash
+Memory-Mapped Analog Sound Interface ($EC00–$EC0F)
+
+In Fighting Roller / Roller Aces (Kaneko, 1983), the memory range $EC00–$EC0F controls the discrete/analog sound effects hardware via memory-mapped writes from the main Z80 CPU.
+
+1. Frame-Based Buffer Transfer ($CC80–$CC8F)
+
+During every vertical blank (60 Hz), the main CPU executes a block transfer routine (at ROM $0165) that copies 
+a 15-byte RAM buffer ($CC80–$CC8E) directly into $EC00–$EC0E using LDIR, followed by sending $CC8F to the sound CPU latch at $E800. 
+Immediately afterward, the RAM buffer is cleared ($00) for the next frame.
+Because $EC00–$EC0E is rewritten on every frame, hardware implementations must distinguish between non-zero 
+writes (m_dout != 8'h00) and zero-clears (m_dout == 8'h00) to avoid re-triggering effects at 60 Hz.
+
+2. Register & Trigger Mapping
+
+	• $EC00 				(Continuous State / Master Sound Enable):
+							Set to $01 during active gameplay and $00 during attract mode, pause, or game over. It acts as a master 
+							gate/enable for continuous background effects (such as the roller-skating sound).
+	• $EC01–$EC09 		(One-Shot Effect Triggers):
+							Triggered by writing $FF into the corresponding RAM buffer offset ($CC81–$CC89), which pulses the 
+							target address for a single frame (16.6 ms) before returning to $00 on the next LDIR update:
+	• $EC01, $EC02, $EC05, $EC06:
+							Punch, impact, and crash effects (noise-based decay).
+	• $EC03, $EC04: 	Jump and launch effects (upward pitch-sweep VCO).
+	• $EC07, $EC08, $EC09: 
+							Knockdown, collision, and bonus events (downward pitch-sweep VCO).
+	• $EC0A–$EC0E: 	Unused / reserved in the standard transfer block (kept at $00).
+	• $EC0F: 			Not written to hardware (BC = $000F); its buffer byte ($CC8F) is routed to the 
+							Z80 sound CPU latch ($E800) to trigger AY-3-8910 music and jingles.

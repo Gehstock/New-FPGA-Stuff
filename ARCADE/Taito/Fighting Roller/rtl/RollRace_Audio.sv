@@ -12,6 +12,7 @@ module RollRace_Audio (
     input  logic [7:0]  soundlatch_din,
     input  logic        soundlatch_wr,
     input  logic [15:0] ec_active,
+    input  logic [15:0] ec_wr,
 
     output logic signed [15:0] audio_l,
     output logic signed [15:0] audio_r
@@ -235,47 +236,52 @@ module RollRace_Audio (
         .CLK        ( clk_sys                )
     );
 
-    logic [15:0] ec_active_d;
-    logic [15:0] ec_rise;
-
-    always_ff @(posedge clk_sys or posedge reset) begin
-        if (reset) begin
-            ec_active_d <= 16'd0;
-        end else if (cen_snd) begin
-            ec_active_d <= ec_active;
-        end
-    end
-
-    assign ec_rise = ec_active & ~ec_active_d;
-
     logic [15:0] lfsr;
-    logic [10:0] skate_cnt;
-    logic [10:0] skate_period;
-    logic [8:0]  skate_filt;
-
-    assign skate_period = ec_active[12] ? 11'd750 :
-                          ec_active[11] ? 11'd1050 : 11'd1450;
+    logic [2:0]  lfsr_div;
 
     always_ff @(posedge clk_sys or posedge reset) begin
         if (reset) begin
-            lfsr       <= 16'hACE1;
-            skate_cnt  <= 11'd0;
-            skate_filt <= 9'd0;
+            lfsr     <= 16'hACE1;
+            lfsr_div <= 3'd0;
         end else if (cen_snd) begin
-            if (skate_cnt >= skate_period) begin
-                skate_cnt <= 11'd0;
-                lfsr      <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
-                if (ec_active[0] && (ec_active[12:10] != 3'd0)) begin
-                    skate_filt <= skate_filt - (skate_filt >> 2) + (lfsr[0] ? 9'd110 : 9'd0);
-                end else begin
-                    skate_filt <= skate_filt - (skate_filt >> 2);
-                end
-            end else begin
-                skate_cnt <= skate_cnt + 11'd1;
+            lfsr_div <= lfsr_div + 3'd1;
+            if (lfsr_div == 3'd0) begin
+                lfsr <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
             end
         end
     end
 
+    logic [16:0] rattle_cnt;
+    logic [16:0] rattle_period;
+    logic [9:0]  click_timer;
+    logic [7:0]  skate_out;
+
+    assign rattle_period = 17'd24000 + {3'd0, lfsr[13:0]};
+
+    always_ff @(posedge clk_sys or posedge reset) begin
+        if (reset) begin
+            rattle_cnt  <= 17'd0;
+            click_timer <= 10'd0;
+            skate_out   <= 8'd0;
+        end else if (cen_snd) begin
+            if (ec_active[0]) begin
+                if (rattle_cnt >= rattle_period) begin
+                    rattle_cnt  <= 17'd0;
+                    click_timer <= 10'd220;
+                end else begin
+                    rattle_cnt <= rattle_cnt + 17'd1;
+                end
+            end else begin
+                rattle_cnt <= 17'd0;
+            end
+            if (click_timer != 10'd0) begin
+                click_timer <= click_timer - 10'd1;
+                skate_out   <= lfsr[0] ? {2'd0, click_timer[7:2]} : 8'd0;
+            end else begin
+                skate_out   <= 8'd0;
+            end
+        end
+    end
 
     logic [15:0] vco_cnt;
     logic [15:0] vco_period;
@@ -292,20 +298,20 @@ module RollRace_Audio (
             vco_div      <= 13'd0;
             vco_env      <= 10'd0;
             vco_sq       <= 1'b0;
-        end else if (cen_snd) begin
-            if (ec_rise[7] || ec_rise[8] || ec_rise[9] || ec_rise[15]) begin
+        end else begin
+            if (ec_wr[7] || ec_wr[8] || ec_wr[9]) begin
                 vco_period   <= 16'd1600;
                 vco_dir_down <= 1'b1;
-                vco_env      <= 10'd680;
+                vco_env      <= 10'd600;
                 vco_div      <= 13'd0;
-            end else if (ec_rise[3] || ec_rise[4]) begin
-                vco_period   <= 16'd4600;
+                vco_cnt      <= 16'd0;
+            end else if (ec_wr[3] || ec_wr[4]) begin
+                vco_period   <= 16'd4200;
                 vco_dir_down <= 1'b0;
                 vco_env      <= 10'd560;
                 vco_div      <= 13'd0;
-            end
-
-            if (vco_env != 10'd0) begin
+                vco_cnt      <= 16'd0;
+            end else if (cen_snd && (vco_env != 10'd0)) begin
                 if (vco_cnt >= vco_period) begin
                     vco_cnt <= 16'd0;
                     vco_sq  <= ~vco_sq;
@@ -313,14 +319,14 @@ module RollRace_Audio (
                     vco_cnt <= vco_cnt + 16'd1;
                 end
 
-                if (vco_div >= 13'd4800) begin
+                if (vco_div >= 13'd1800) begin
                     vco_div <= 13'd0;
                     if (vco_dir_down) begin
-                        if (vco_period < 16'd15000) vco_period <= vco_period + 16'd52;
+                        if (vco_period < 16'd11000) vco_period <= vco_period + 16'd70;
                     end else begin
-                        if (vco_period > 16'd1500) vco_period <= vco_period - 16'd70;
+                        if (vco_period > 16'd1400)  vco_period <= vco_period - 16'd80;
                     end
-                    if (vco_env > 10'd2) vco_env <= vco_env - 10'd2;
+                    if (vco_env > 10'd4) vco_env <= vco_env - 10'd4;
                     else vco_env <= 10'd0;
                 end else begin
                     vco_div <= vco_div + 13'd1;
@@ -336,14 +342,12 @@ module RollRace_Audio (
         if (reset) begin
             hit_env <= 10'd0;
             hit_div <= 12'd0;
-        end else if (cen_snd) begin
-            if (ec_rise[1] || ec_rise[2] || ec_rise[5] || ec_rise[6] || ec_rise[10]) begin
-                hit_env <= 10'd720;
+        end else begin
+            if (ec_wr[1] || ec_wr[2] || ec_wr[5] || ec_wr[6]) begin
+                hit_env <= 10'd700;
                 hit_div <= 12'd0;
-            end
-
-            if (hit_env != 10'd0) begin
-                if (hit_div >= 12'd3200) begin
+            end else if (cen_snd && (hit_env != 10'd0)) begin
+                if (hit_div >= 12'd2600) begin
                     hit_div <= 12'd0;
                     if (hit_env > 10'd4) hit_env <= hit_env - 10'd4;
                     else hit_env <= 10'd0;
@@ -354,8 +358,9 @@ module RollRace_Audio (
         end
     end
 
+
     logic [10:0] analog_sum;
-    assign analog_sum = {4'd0, skate_filt[8:2]} +
+    assign analog_sum = {2'd0, skate_out, 1'b0} +
                         ((vco_env != 10'd0 && vco_sq) ? {1'b0, vco_env} : 11'd0) +
                         ((hit_env != 10'd0 && lfsr[0]) ? {1'b0, hit_env} : 11'd0);
 
