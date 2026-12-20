@@ -231,7 +231,7 @@ module RollRace_Mist (
 
     wire [3:0]  r, g, b;
     wire        hs, vs, hb, vb;
-    wire signed [15:0] audio;
+    wire signed [15:0] audio_l, audio_r;
 
     RollRace_Top RollRace_Top (
         .clk_sys       ( clk_24        ),
@@ -263,7 +263,8 @@ module RollRace_Mist (
         .r             ( r             ),
         .g             ( g             ),
         .b             ( b             ),
-        .audio       ( audio       )
+        .audio_l       ( audio_l       ),
+		  .audio_r       ( audio_r       )
     );
 
     mist_video #(
@@ -295,9 +296,14 @@ module RollRace_Mist (
     dac #(.C_bits(16)) dac_l (
         .clk_i   ( clk_72  ),
         .res_n_i ( 1       ),
-        .dac_i   ( {~audio[15], audio[14:0]} ),
+        .dac_i   ( {~audio_l[15], audio_l[14:0]} ),
         .dac_o   ( AUDIO_L )
     );
 
-assign AUDIO_R = AUDIO_L;
+    dac #(.C_bits(16)) dac_r (
+        .clk_i   ( clk_72  ),
+        .res_n_i ( 1       ),
+        .dac_i   ( {~audio_r[15], audio_r[14:0]} ),
+        .dac_o   ( AUDIO_R )
+    );
 endmodule

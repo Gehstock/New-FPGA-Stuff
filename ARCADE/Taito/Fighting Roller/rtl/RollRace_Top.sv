@@ -36,7 +36,8 @@ module RollRace_Top (
     output logic [3:0]  g,
     output logic [3:0]  b,
 
-    output logic signed [15:0] audio
+    output logic signed [15:0] audio_l,
+    output logic signed [15:0] audio_r
 );
 
     logic [3:0] div16;
@@ -270,7 +271,8 @@ module RollRace_Top (
         .soundlatch_din ( soundlatch_din ),
         .soundlatch_wr  ( soundlatch_wr  ),
         .ec_active      ( ec_active      ),
-        .audio          ( audio          )
+        .audio_l        ( audio_l        ),
+        .audio_r        ( audio_r        )
     );
 
 

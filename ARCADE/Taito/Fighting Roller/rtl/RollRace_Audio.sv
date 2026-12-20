@@ -13,7 +13,8 @@ module RollRace_Audio (
     input  logic        soundlatch_wr,
     input  logic [15:0] ec_active,
 
-    output logic signed [15:0] audio
+    output logic signed [15:0] audio_l,
+    output logic signed [15:0] audio_r
 );
 
     logic [15:0] cpu_addr;
@@ -249,7 +250,11 @@ module RollRace_Audio (
 
     logic [15:0] lfsr;
     logic [10:0] skate_cnt;
+    logic [10:0] skate_period;
     logic [8:0]  skate_filt;
+
+    assign skate_period = ec_active[12] ? 11'd750 :
+                          ec_active[11] ? 11'd1050 : 11'd1450;
 
     always_ff @(posedge clk_sys or posedge reset) begin
         if (reset) begin
@@ -257,11 +262,11 @@ module RollRace_Audio (
             skate_cnt  <= 11'd0;
             skate_filt <= 9'd0;
         end else if (cen_snd) begin
-            if (skate_cnt >= 11'd1200) begin
+            if (skate_cnt >= skate_period) begin
                 skate_cnt <= 11'd0;
                 lfsr      <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
-                if (ec_active[0]) begin
-                    skate_filt <= skate_filt - (skate_filt >> 2) + (lfsr[0] ? 9'd130 : 9'd0);
+                if (ec_active[0] && (ec_active[12:10] != 3'd0)) begin
+                    skate_filt <= skate_filt - (skate_filt >> 2) + (lfsr[0] ? 9'd110 : 9'd0);
                 end else begin
                     skate_filt <= skate_filt - (skate_filt >> 2);
                 end
@@ -270,6 +275,7 @@ module RollRace_Audio (
             end
         end
     end
+
 
     logic [15:0] vco_cnt;
     logic [15:0] vco_period;
@@ -292,7 +298,7 @@ module RollRace_Audio (
                 vco_dir_down <= 1'b1;
                 vco_env      <= 10'd680;
                 vco_div      <= 13'd0;
-            end else if (ec_rise[3] || ec_rise[4] || ec_rise[11] || ec_rise[12]) begin
+            end else if (ec_rise[3] || ec_rise[4]) begin
                 vco_period   <= 16'd4600;
                 vco_dir_down <= 1'b0;
                 vco_env      <= 10'd560;
@@ -349,14 +355,16 @@ module RollRace_Audio (
     end
 
     logic [10:0] analog_sum;
-    assign analog_sum = {2'd0, skate_filt} +
+    assign analog_sum = {4'd0, skate_filt[8:2]} +
                         ((vco_env != 10'd0 && vco_sq) ? {1'b0, vco_env} : 11'd0) +
                         ((hit_env != 10'd0 && lfsr[0]) ? {1'b0, hit_env} : 11'd0);
 
-    logic [12:0] mono_mix;
-    assign mono_mix = {3'd0, ay1_out} + {3'd0, ay2_out} + {3'd0, ay3_out} + {4'd0, analog_sum[10:2]};
+    logic [12:0] mix_l;
+    logic [12:0] mix_r;
 
-    assign audio = {1'b0, mono_mix, 2'd0};
-
+    assign mix_l = {3'd0, ay3_out} + {4'd0, analog_sum[10:2]};
+    assign mix_r = {3'd0, ay1_out} + {3'd0, ay2_out} + {4'd0, analog_sum[10:2]};
+    assign audio_l = {1'b0, mix_l, 2'd0};
+    assign audio_r = {1'b0, mix_r, 2'd0};
 
 endmodule
