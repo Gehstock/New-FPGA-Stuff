@@ -1,0 +1,46 @@
+<misterromdescription>
+    <name>Roller Aces (set 2)</name>
+    <mameversion>0250</mameversion>
+    <setname>rollace2</setname>
+    <year>1983</year>
+    <manufacturer>Kaneko (Williams license)</manufacturer>
+    <rbf>RollRace</rbf>
+
+    <rom index="0" zip="fightrol.zip|rollace2.zip" md5="none">
+        <part name="8k.764" crc="a7abff82"/>
+        <part name="8h.764" crc="9716ba03"/>
+        <part name="8f.764" crc="3eadb0e8"/>
+        <part name="8d.764" crc="baac14db"/>
+        <part name="8c.764" crc="b418ce84"/>
+
+        <part name="7m.764" crc="8b9b27af"/>
+        <part name="8m.764" crc="2dfc38f2"/>
+        <part name="9m.764" crc="2e3a825b"/>
+
+        <part name="1.17a" crc="f0fa72fc"/>
+        <part name="3.18b" crc="954268f7"/>
+        <part name="17d.764" crc="32e69320"/>
+        <part name="4.18d" crc="3d9e16ab"/>
+
+        <part name="6.20k" crc="003d7515"/>
+        <part name="7.18k" crc="27843afa"/>
+        <part name="5.20f" crc="51dd0108"/>
+
+        <part name="tbp24s10.7u" crc="9d199d33"/>
+        <part name="tbp24s10.7t" crc="c0426582"/>
+        <part name="tbp24s10.6t" crc="c096e05c"/>
+
+        <part name="8.6f" crc="6ec3c545"/>
+
+        <part name="17n.764" crc="3365703c"/>
+        <part name="9.17r" crc="69b23461"/>
+        <part name="17t.764" crc="5e84cc9b"/>
+        <part name="11.18m" crc="06a5d849"/>
+        <part name="12.18r" crc="569815ef"/>
+        <part name="13.18t" crc="4f8af872"/>
+        <part name="14.19m" crc="93f3c649"/>
+        <part name="15.19r" crc="5b3d87e4"/>
+        <part name="16.19u" crc="a2c24b64"/>
+    </rom>
+</misterromdescription>
+
