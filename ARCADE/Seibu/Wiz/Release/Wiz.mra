@@ -1,0 +1,43 @@
+<misterromdescription>
+    <name>Wiz</name>
+    <setname>wiz</setname>
+    <rbf>Wiz</rbf>
+	<rom index="1"><part>04</part></rom>
+    <rom index="0" zip="wiz.zip" md5="none">
+        <part name="ic07_01.bin" crc="c05f2c78"/>
+        <part name="ic05_03.bin" crc="7978d879"/>
+        <part name="ic06_02.bin" crc="9c406ad2"/>
+
+        <part name="ic57_10.bin" crc="8a7575bd"/>
+
+        <interleave output="32">
+            <part name="ic12_04.bin" crc="8969acdd" map="0001"/>
+            <part name="ic13_05.bin" crc="2868e6a5" map="0010"/>
+            <part name="ic14_06.bin" crc="b398e142" map="0100"/>
+            <part name="ic14_06.bin" crc="b398e142" map="1000"/>
+        </interleave>
+
+        <interleave output="32">
+            <part name="ic03_07.bin" offset="0x0000" length="0x2000" crc="297c02fc" map="0001"/>
+            <part name="ic02_08.bin" offset="0x0000" length="0x2000" crc="ede77d37" map="0010"/>
+            <part name="ic01_09.bin" offset="0x0000" length="0x2000" crc="4d86b041" map="0100"/>
+            <part name="ic01_09.bin" offset="0x0000" length="0x2000" crc="4d86b041" map="1000"/>
+        </interleave>
+        <interleave output="32">
+            <part name="ic03_07.bin" offset="0x2000" length="0x2000" crc="297c02fc" map="0001"/>
+            <part name="ic02_08.bin" offset="0x2000" length="0x2000" crc="ede77d37" map="0010"/>
+            <part name="ic01_09.bin" offset="0x2000" length="0x2000" crc="4d86b041" map="0100"/>
+            <part name="ic01_09.bin" offset="0x2000" length="0x2000" crc="4d86b041" map="1000"/>
+        </interleave>
+
+        <part name="ic23_3-1.bin" crc="2dd52fb2"/>
+        <part name="ic23_3-2.bin" crc="8c2880c9"/>
+        <part name="ic23_3-3.bin" crc="a488d761"/>
+    </rom>
+    <switches default="00,10">
+        <dip bits="8" name="Cabinet" ids="Upright,Cocktail"/>
+        <dip bits="9,10" name="Difficulty" ids="Easy,Normal,Hard,Hardest"/>
+        <dip bits="11,12" name="Lives" ids="255 (Cheat),1,3,5"/>
+        <dip bits="13,14" name="Bonus Life" ids="10k/30k,20k/40k,30k/60k,40k/80k"/>
+    </switches>
+</misterromdescription>

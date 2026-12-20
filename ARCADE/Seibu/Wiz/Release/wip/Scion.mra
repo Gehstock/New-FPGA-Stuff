@@ -1,0 +1,41 @@
+<misterromdescription>
+    <name>Scion</name>
+    <setname>scion</setname>
+    <rbf>Wiz</rbf>
+    <rom index="1"><part>01</part></rom>
+    <rom index="0" zip="scion.zip" md5="none">
+        <part name="sc1" crc="8dcad575"/>
+        <part name="sc2" crc="f608e0ba"/>
+        <part name="sc3" crc="915289b9"/>
+        <part name="4.9j" crc="0f40d002"/>
+        <part name="5.10j" crc="dc4923b7"/>
+        <part repeat="0x2000">FF</part>
+
+        <part name="sc6" crc="09f5f9c1"/>
+
+        <interleave output="32">
+            <part name="7.10e" crc="223e0d2a" map="0001"/>
+            <part name="8.12e" crc="d3e39b48" map="0010"/>
+            <part name="9.15e" crc="630861b5" map="0100"/>
+            <part name="9.15e" crc="630861b5" map="1000"/>
+        </interleave>
+
+        <interleave output="32">
+            <part name="10.10h" crc="0d2a0d1e" map="0001"/>
+            <part name="11.12h" crc="dc6ef8ab" map="0010"/>
+            <part name="12.15h" crc="c82c28bf" map="0100"/>
+            <part name="12.15h" crc="c82c28bf" map="1000"/>
+        </interleave>
+        <part repeat="0x8000">FF</part>
+
+        <part name="82s129.7a" crc="2f89d9ea"/>
+        <part name="82s129.7b" crc="ba151e6a"/>
+        <part name="82s129.8a" crc="f681ce59"/>
+    </rom>
+    <switches default="00,00">
+        <dip bits="0" name="Cabinet" ids="Cocktail,Upright"/>
+        <dip bits="1" name="Demo Sounds" ids="Off,On"/>
+        <dip bits="2,3" name="Lives" ids="2,3,4,5"/>
+        <dip bits="5" name="Bonus Life" ids="20k/50k,Alt"/>
+    </switches>
+</misterromdescription>

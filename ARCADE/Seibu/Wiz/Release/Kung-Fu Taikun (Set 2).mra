@@ -1,0 +1,37 @@
+<misterromdescription>
+    <name>Kung-Fu Taikun (Set 2)</name>
+    <setname>kungfuta</setname>
+    <rbf>Wiz</rbf>
+    <rom index="1"><part>03</part></rom>
+    <rom index="0" zip="kungfuta.zip" md5="none">
+        <part name="kungfu.01" crc="48dada70"/>
+        <part name="kungfu.02" crc="c08c5152"/>
+        <part name="kungfu.03" crc="09b8670c"/>
+
+        <part name="kungfu.04" crc="352bff48"/>
+
+        <interleave output="32">
+            <part name="kungfu.08" crc="60b91d2f" map="0001"/>
+            <part name="kungfu.09" crc="121ba029" map="0010"/>
+            <part name="kungfu.10" crc="146df9de" map="0100"/>
+            <part name="kungfu.10" crc="146df9de" map="1000"/>
+        </interleave>
+
+        <interleave output="32">
+            <part name="kungfu.07" crc="1df48de5" map="0001"/>
+            <part name="kungfu.06" crc="1921d49b" map="0010"/>
+            <part name="kungfu.05" crc="ff9aced4" map="0100"/>
+            <part name="kungfu.05" crc="ff9aced4" map="1000"/>
+        </interleave>
+        <part repeat="0x8000">FF</part>
+
+        <part name="82s129.0" crc="eb823177"/>
+        <part name="82s129.1" crc="6eec5dd9"/>
+        <part name="82s129.2" crc="c31eb3e6"/>
+    </rom>
+    <switches default="20,00">
+        <dip bits="8" name="Demo Sounds" ids="On,Off"/>
+        <dip bits="11,12" name="Lives" ids="2,3,4,5"/>
+        <dip bits="14" name="Bonus Life" ids="20k/50k,Alt"/>
+    </switches>
+</misterromdescription>

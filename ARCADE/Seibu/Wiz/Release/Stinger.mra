@@ -1,0 +1,41 @@
+<misterromdescription>
+    <name>Stinger</name>
+    <setname>stinger</setname>
+    <rbf>Wiz</rbf>
+	<rom index="1"><part>00</part></rom>
+    <rom index="0" zip="stinger.zip" md5="none">
+        <part name="1-5j.bin" crc="1a2ca600"/>
+        <part name="2-6j.bin" crc="957cd39c"/>
+        <part name="3-8j.bin" crc="404c932e"/>
+        <part name="4-9j.bin" crc="2d570f91"/>
+        <part name="5-10j.bin" crc="c841795c"/>
+        <part repeat="0x2000">FF</part>
+
+        <part name="6-9f.bin" crc="79757f0c"/>
+
+        <interleave output="32">
+            <part name="7-9e.bin" crc="775489be" map="0001"/>
+            <part name="8-11e.bin" crc="43c61b3f" map="0010"/>
+            <part name="9-14e.bin" crc="c9ed8fc7" map="0100"/>
+            <part name="9-14e.bin" crc="c9ed8fc7" map="1000"/>
+        </interleave>
+
+        <interleave output="32">
+            <part name="10-9h.bin" crc="6fc3a22d" map="0001"/>
+            <part name="11-11h.bin" crc="3df1f57e" map="0010"/>
+            <part name="12-14h.bin" crc="2fbe1391" map="0100"/>
+            <part name="12-14h.bin" crc="2fbe1391" map="1000"/>
+        </interleave>
+        <part repeat="0x8000">FF</part>
+
+        <part name="stinger.a7" crc="52c06fc2"/>
+        <part name="stinger.b7" crc="9985e575"/>
+        <part name="stinger.a8" crc="76b57629"/>
+    </rom>
+    <switches default="FF,AE">
+        <dip bits="3,4" name="Lives" ids="2,3,4,5"/>
+        <dip bits="7" name="Bonus Life" ids="20k/50k,Alt"/>
+        <dip bits="14" name="Difficulty" ids="Normal,Hard"/>
+        <dip bits="15" name="Cabinet" ids="Upright,Cocktail"/>
+    </switches>
+</misterromdescription>

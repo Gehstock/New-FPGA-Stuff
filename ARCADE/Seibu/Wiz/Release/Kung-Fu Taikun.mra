@@ -1,0 +1,37 @@
+<misterromdescription>
+    <name>Kung-Fu Taikun</name>
+    <setname>kungfut</setname>
+    <rbf>Wiz</rbf>
+    <rom index="1"><part>02</part></rom>
+    <rom index="0" zip="kungfut.zip" md5="none">
+        <part name="p1.bin" crc="b1e56960"/>
+        <part name="p3.bin" crc="6fc346f8"/>
+        <part name="p2.bin" crc="042cc9c5"/>
+
+        <part name="1.bin" crc="68028a5d"/>
+
+        <interleave output="32">
+            <part name="2.bin" crc="5c3ef697" map="0001"/>
+            <part name="3.bin" crc="905e81fa" map="0010"/>
+            <part name="4.bin" crc="965bb5d1" map="0100"/>
+            <part name="4.bin" crc="965bb5d1" map="1000"/>
+        </interleave>
+
+        <interleave output="32">
+            <part name="5.bin" crc="763bb61a" map="0001"/>
+            <part name="6.bin" crc="c9649fce" map="0010"/>
+            <part name="7.bin" crc="32f02c13" map="0100"/>
+            <part name="7.bin" crc="32f02c13" map="1000"/>
+        </interleave>
+        <part repeat="0x8000">FF</part>
+
+        <part name="82s129.0" crc="eb823177"/>
+        <part name="82s129.1" crc="6eec5dd9"/>
+        <part name="82s129.2" crc="c31eb3e6"/>
+    </rom>
+    <switches default="20,00">
+        <dip bits="8" name="Demo Sounds" ids="On,Off"/>
+        <dip bits="11,12" name="Lives" ids="2,3,4,5"/>
+        <dip bits="14" name="Bonus Life" ids="20k/50k,Alt"/>
+    </switches>
+</misterromdescription>
