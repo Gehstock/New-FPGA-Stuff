@@ -1,0 +1,78 @@
+<misterromdescription>
+    <name>Subroc-3D</name>
+    <mameversion>0251</mameversion>
+    <setname>subroc3d</setname>
+    <year>1982</year>
+    <manufacturer>Sega</manufacturer>
+    <category>Shooter</category>
+    <rbf>Turbo</rbf>
+    <switches default="40,BF">
+        <dip name="Coin A" bits="0,2" ids="5C/1C,4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/6C" values="7,6,5,4,0,1,2,3"/>
+        <dip name="Coin B" bits="3,5" ids="5C/1C,4C/1C,3C/1C,2C/1C,1C/1C,1C/2C,1C/3C,1C/6C" values="7,6,5,4,0,1,2,3"/>
+        <dip name="Lives" bits="6,7" ids="2,3,4,5"/>
+        <dip name="Bonus Life" bits="8,9" ids="20000,40000,60000,80000"/>
+        <dip name="Initial Entry" bits="10" ids="Off,On"/>
+        <dip name="Difficulty" bits="11" ids="Normal,Hard" values="1,0"/>
+        <dip name="Free Play" bits="12" ids="Off,On" values="1,0"/>
+        <dip name="Motion" bits="13" ids="Stop,Normal"/>
+        <dip name="Screen" bits="14" ids="Mono,Stereo"/>
+        <dip name="Game" bits="15" ids="Endless,Normal"/>
+    </switches>
+
+    <buttons names="Fire,Torpedo,Start,Coin 1,Coin 2,-,-" default="A,B,Start,Select,R,-,-"/>
+
+    <!-- core_mod ID: 1 = Subroc-3D -->
+    <rom index="1"><part>1</part></rom>
+
+    <rom index="0" zip="subroc3d.zip" md5="none">
+        <part name="epr-1614a.cpu-ic88" crc="0ed856b4"/>
+        <part name="epr-1615.cpu-ic87" crc="6281eb2e"/>
+        <part name="epr-1616.cpu-ic86" crc="cc7b0c9b"/>
+        <part repeat="32768">FF</part>
+
+        <part name="epr-1618.cpu-ic82" crc="a25fea71"/>
+        <part name="epr-1617.cpu-ic83" crc="f70c678e"/>
+        <part repeat="4096">FF</part>
+
+        <part name="pr-1419.cpu-ic108" crc="2cfa2a3f"/>
+        <part name="pr-1620.cpu-ic62" crc="0ab7ef09"/>
+        <part name="pr-1449.cpu-ic5" crc="5eb9ff47"/>
+        <part name="pr-1450.cpu-ic21" crc="66bdb00c"/>
+        <part name="pr-1451.cpu-ic58" crc="6a575261"/>
+        <part name="pr-1453.cpu-ic39" crc="181c6d23"/>
+        <part name="pr-1454.cpu-ic67" crc="dc683440"/>
+        <part repeat="30304">FF</part>
+
+        <part name="epr-1417.prom-ic29" crc="2aaff4e0"/>
+        <part name="epr-1418.prom-ic30" crc="41ff0f15"/>
+        <part repeat="16384">FF</part>
+        <part name="epr-1419.prom-ic55" crc="37ac818c"/>
+        <part name="epr-1420.prom-ic56" crc="41ff0f15"/>
+        <part repeat="16384">FF</part>
+        <part name="epr-1422.prom-ic81" crc="0221db58"/>
+        <part name="epr-1423.prom-ic82" crc="08b1a4b8"/>
+        <part repeat="8192">FF</part>
+        <part name="epr-1421.prom-ic80" crc="1db33c09"/>
+        <part name="epr-1425.prom-ic107" crc="0221db58"/>
+        <part name="epr-1426.prom-ic108" crc="08b1a4b8"/>
+        <part repeat="8192">FF</part>
+        <part name="epr-1424.prom-ic106" crc="1db33c09"/>
+        <part name="epr-1664.prom-ic116" crc="6c93ece7"/>
+        <part name="epr-1427.prom-ic115" crc="2f8cfc2d"/>
+        <part repeat="8192">FF</part>
+        <part name="epr-1429.prom-ic117" crc="80e649c7"/>
+        <part name="epr-1665.prom-ic90" crc="6c93ece7"/>
+        <part name="epr-1430.prom-ic89" crc="2f8cfc2d"/>
+        <part repeat="8192">FF</part>
+        <part name="epr-1432.prom-ic91" crc="d9cd98d0"/>
+        <part name="epr-1666.prom-ic64" crc="6c93ece7"/>
+        <part name="epr-1433.prom-ic63" crc="2f8cfc2d"/>
+        <part name="epr-1436.prom-ic66" crc="fc4ad926"/>
+        <part name="epr-1435.prom-ic65" crc="40662eef"/>
+        <part name="epr-1438.prom-ic38" crc="d563d4c1"/>
+        <part name="epr-1437.prom-ic37" crc="18ba6aad"/>
+        <part name="epr-1440.prom-ic40" crc="3a0e659c"/>
+        <part name="epr-1439.prom-ic39" crc="3d051668"/>
+    </rom>
+</misterromdescription>
+

@@ -59,13 +59,13 @@ module sn76477 #(
     localparam int unsigned STEP_OS_CHG  = int'(((0.8 * 5.0 / (R_OS * C_OS)) / SAMPLE_RATE) * (V_MAX / 5.0));
     localparam int unsigned STEP_SLF_CHG = int'(((2.1 * 2.0 / (R_SLF * C_SLF)) / SAMPLE_RATE) * (V_MAX / 5.0));
     localparam int unsigned STEP_VCO_CHG = int'(((2.1 * 2.0 / (R_VCO * C_VCO)) / SAMPLE_RATE) * (V_MAX / 5.0));
+    localparam int unsigned STEP_VCO_MAX = int'(((2.1 * 2.0 * 10.0 / (R_VCO * C_VCO)) / SAMPLE_RATE) * (V_MAX / 5.0));
     localparam int unsigned STEP_ENV_ATK = int'(((3.6 / (R_ATK * C_ENV)) / SAMPLE_RATE) * (V_MAX / 5.0));
     localparam int unsigned STEP_ENV_DEC = int'(((3.6 / (R_DEC * C_ENV)) / SAMPLE_RATE) * (V_MAX / 5.0));
     localparam int unsigned STEP_NFLT    = int'(((5.0 / (R_NFLT * C_NFLT)) / SAMPLE_RATE) * (V_MAX / 5.0));
 
     localparam real NOISE_FREQ_HZ = 339100000.0 / R_NCLK;
     localparam int unsigned NOISE_PHASE_INC = int'((NOISE_FREQ_HZ / SAMPLE_RATE) * 4294967296.0);
-    localparam int unsigned VCO_DUTY_THRESH = int'(((PITCH_VOLTAGE < 0.36 ? 0.36 : (PITCH_VOLTAGE > 2.5 ? 2.5 : PITCH_VOLTAGE)) / 5.0) * V_MAX);
 
     logic [15:0] sample_cnt;
     logic        sample_tick;
@@ -142,8 +142,20 @@ module sn76477 #(
     assign vco_ext_scaled = (vco_ext_voltage_mv == 16'd0) ? int'((VCO_VOLTAGE / 5.0) * V_MAX) : (int'(vco_ext_voltage_mv) * (V_MAX / 5000));
     assign vco_ctrl_v     = vco_mode ? slf_cap_v : vco_ext_scaled;
 
-    logic [31:0] vco_hi_limit;
-    assign vco_hi_limit = (vco_ctrl_v < V_VCO_LO + 32'h00200000) ? (V_VCO_LO + 32'h00200000) : vco_ctrl_v;
+    logic [31:0] vco_ctrl_clamped;
+    logic [31:0] vco_step_dyn;
+    logic [31:0] vco_mid_thresh;
+
+    always_comb begin
+        if (vco_ctrl_v <= V_VCO_LO)      vco_ctrl_clamped = V_VCO_LO;
+        else if (vco_ctrl_v >= V_SLF_HI) vco_ctrl_clamped = V_SLF_HI;
+        else                             vco_ctrl_clamped = vco_ctrl_v;
+
+        vco_step_dyn = STEP_VCO_MAX - (((vco_ctrl_clamped - V_VCO_LO) >> 16) * ((STEP_VCO_MAX - STEP_VCO_CHG) >> 12) >> 4);
+        if (vco_step_dyn < STEP_VCO_CHG) vco_step_dyn = STEP_VCO_CHG;
+
+        vco_mid_thresh = (V_VCO_LO + V_SLF_HI) >> 1;
+    end
 
     logic [31:0] vco_cap_v;
     logic        vco_charge_dir;
@@ -158,22 +170,22 @@ module sn76477 #(
             vco_alt_ff     <= 1'b0;
         end else if (sample_tick) begin
             if (vco_charge_dir) begin
-                if (vco_cap_v + STEP_VCO_CHG >= vco_hi_limit) begin
-                    vco_cap_v      <= vco_hi_limit;
+                if (vco_cap_v + vco_step_dyn >= V_SLF_HI) begin
+                    vco_cap_v      <= V_SLF_HI;
                     vco_charge_dir <= 1'b0;
                 end else begin
-                    vco_cap_v <= vco_cap_v + STEP_VCO_CHG;
+                    vco_cap_v <= vco_cap_v + vco_step_dyn;
                 end
             end else begin
-                if (vco_cap_v <= V_VCO_LO + STEP_VCO_CHG) begin
+                if (vco_cap_v <= V_VCO_LO + vco_step_dyn) begin
                     vco_cap_v      <= V_VCO_LO;
                     vco_charge_dir <= 1'b1;
                     vco_alt_ff     <= ~vco_alt_ff;
                 end else begin
-                    vco_cap_v <= vco_cap_v - STEP_VCO_CHG;
+                    vco_cap_v <= vco_cap_v - vco_step_dyn;
                 end
             end
-            vco_out <= (vco_cap_v < VCO_DUTY_THRESH) ? 1'b1 : 1'b0;
+            vco_out <= (vco_cap_v < vco_mid_thresh) ? 1'b1 : 1'b0;
         end
     end
 
@@ -252,9 +264,9 @@ module sn76477 #(
 
     always_comb begin
         case (env_mode)
-            2'b00: env_attack = 1'b1;
+            2'b00: env_attack = vco_out;
             2'b01: env_attack = os_running;
-            2'b10: env_attack = os_running;
+            2'b10: env_attack = 1'b1;
             2'b11: env_attack = vco_alt_ff;
         endcase
     end
@@ -267,9 +279,7 @@ module sn76477 #(
         end else if (enable) begin
             env_cap_v <= 32'd0;
         end else if (sample_tick) begin
-            if (env_mode == 2'b00) begin
-                env_cap_v <= V_ENV_HI;
-            end else if (env_attack) begin
+            if (env_attack) begin
                 if (env_cap_v + STEP_ENV_ATK >= V_ENV_HI)
                     env_cap_v <= V_ENV_HI;
                 else
@@ -282,8 +292,6 @@ module sn76477 #(
             end
         end
     end
-
-
 
     logic [7:0] env_amp;
     assign env_amp = 8'(env_cap_v >> 20);
