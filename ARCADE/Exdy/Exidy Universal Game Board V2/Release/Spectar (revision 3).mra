@@ -1,0 +1,30 @@
+<misterromdescription>
+    <name>Spectar (revision 3)</name>
+    <mameversion>0250</mameversion>
+    <setname>spectar</setname>
+    <year>1980</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Shooter</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>02</part></rom>
+    <switches default="00,c9,00">
+        <dip bits="9" name="Pence Coinage" ids="10P/1P 50P/6P,2x10P/1P 50P/3P"/>
+        <dip bits="10" name="Top Score Award" ids="Credit,Extended Play"/>
+        <dip bits="11,12" name="Quarter Coinage" ids="1C/1C (No Display),1C/1C,2C/1C,1C/2C"/>
+        <dip bits="13,14" name="Lives" ids="5,4,3,2"/>
+        <dip bits="15" name="Currency" ids="Pence,Quarters"/>
+        <dip bits="16,17" name="Language" ids="English,French,German,Spanish"/>
+    </switches>
+    <rom index="0" zip="spectar.zip" md5="none">
+        <part repeat="4096">FF</part>
+        <part crc="08880aff" name="spl11a-3.11a"/>
+        <part crc="fca667c1" name="spl10a-2.10a"/>
+        <part crc="9d4ce8ba" name="spl9a-3.9a"/>
+        <part crc="cfacbadf" name="spl8a-2.8a"/>
+        <part crc="4c4741ff" name="spl7a-2.7a"/>
+        <part crc="0cb46b25" name="spl6a-2.6a"/>
+        <part repeat="16384">FF</part>
+        <part crc="c55b645d" name="hrl11d-2.11d"/>
+        <part repeat="1024">FF</part>
+    </rom>
+</misterromdescription>

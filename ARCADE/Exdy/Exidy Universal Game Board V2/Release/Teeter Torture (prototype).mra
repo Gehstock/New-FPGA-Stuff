@@ -1,0 +1,26 @@
+<misterromdescription>
+    <name>Teeter Torture (prototype)</name>
+    <mameversion>0250</mameversion>
+    <setname>teetert</setname>
+    <year>1982</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Action</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>04</part></rom>
+    <switches default="00,de,80">
+        <dip bits="9,10" name="Bonus Life" ids="50000,40000,30000,20000"/>
+        <dip bits="11,12" name="Coinage" ids="1C/4C,1C/2C,2C/1C,1C/1C"/>
+        <dip bits="13,14" name="Lives" ids="5,4,3,2"/>
+    </switches>
+    <rom index="0" zip="venture.zip|teetert.zip" md5="none">
+        <part crc="f4e4d991" name="13a-cpu"/>
+        <part crc="c6d8cb04" name="12a-cpu"/>
+        <part crc="bac9b259" name="11a-cpu"/>
+        <part crc="3ae7e445" name="10a-cpu"/>
+        <part crc="0cba424d" name="9a-cpu"/>
+        <part crc="68de66e7" name="8a-cpu"/>
+        <part crc="84491333" name="7a-cpu"/>
+        <part crc="3600d465" name="6a-cpu"/>
+        <part crc="0fe70b00" name="11d-cpu"/>
+    </rom>
+</misterromdescription>

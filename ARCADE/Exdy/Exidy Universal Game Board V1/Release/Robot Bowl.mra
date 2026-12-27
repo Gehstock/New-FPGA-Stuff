@@ -1,0 +1,30 @@
+<misterromdescription>
+    <name>Robot Bowl</name>
+    <mameversion>0250</mameversion>
+    <setname>robotbwl</setname>
+    <year>1977</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Sports</category>
+    <rbf>Circus</rbf>
+    <rom index="1"><part>02</part></rom>
+    <switches default="00,0c">
+        <dip bits="10" name="Beer Frame" ids="Off,On"/>
+        <dip bits="11,12" name="Coinage" ids="1C/2C,1C/1C,2C/1C,Unused"/>
+        <dip bits="13,14" name="Bowl Timer" ids="3 seconds,5 seconds,7 seconds,9 seconds"/>
+    </switches>
+    <rom index="0" zip="robotbwl.zip" md5="none">
+        <part crc="df387a0b" name="4020.1a"/>
+        <part crc="c948274d" name="4021.2a"/>
+        <part crc="8fdb3ec5" name="4022.3a"/>
+        <part crc="ba9a6929" name="4023.5a"/>
+        <part crc="16fd8480" name="4024.6a"/>
+        <part crc="4cadbf06" name="4025.7a"/>
+        <part crc="bc809ed3" name="4026a.8a"/>
+        <part crc="07487e27" name="4027b.9a"/>
+        <part crc="a5f7acb9" name="4010.4c"/>
+        <part crc="d5380c9b" name="4011.3c"/>
+        <part crc="47b3e39c" name="4012.2c"/>
+        <part crc="b2991e7e" name="4013.1c"/>
+        <part crc="a402ac06" name="6000.14d"/>
+    </rom>
+</misterromdescription>

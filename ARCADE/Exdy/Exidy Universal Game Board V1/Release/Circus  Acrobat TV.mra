@@ -1,0 +1,31 @@
+<misterromdescription>
+    <name>Circus / Acrobat TV</name>
+    <mameversion>0250</mameversion>
+    <setname>circus</setname>
+    <year>1977</year>
+    <manufacturer>Exidy / Taito</manufacturer>
+    <category>Action</category>
+    <rbf>Circus</rbf>
+    <rom index="1"><part>00</part></rom>
+    <switches default="00,04">
+        <dip bits="8,9" name="Lives" ids="3,5,7,9"/>
+        <dip bits="10,11" name="Coinage" ids="1C/2C,1C/1C,Unused,2C/1C"/>
+        <dip bits="12" name="High Score" ids="No Award,Credit Awarded"/>
+        <dip bits="13" name="Bonus" ids="Single Line,Super Bonus"/>
+    </switches>
+    <rom index="0" zip="circus.zip" md5="none">
+        <part crc="7654ea75" name="9004a.1a"/>
+        <part crc="b8acdbc5" name="9005.2a"/>
+        <part crc="901dfff6" name="9006.3a"/>
+        <part crc="9dfdae38" name="9007.5a"/>
+        <part crc="c8681cf6" name="9008.6a"/>
+        <part crc="585f633e" name="9009.7a"/>
+        <part crc="69cc409f" name="9010.8a"/>
+        <part crc="aff835eb" name="9011.9a"/>
+        <part crc="6efc315a" name="9003.4c"/>
+        <part crc="30d72ef5" name="9002.3c"/>
+        <part crc="361da7ee" name="9001.2c"/>
+        <part crc="1f954bb3" name="9000.1c"/>
+        <part crc="2fde3930" name="9012.14d"/>
+    </rom>
+</misterromdescription>

@@ -1,0 +1,41 @@
+<misterromdescription>
+    <name>Fire One!</name>
+    <mameversion>0250</mameversion>
+    <setname>fireone</setname>
+    <mratimestamp>20261226000000</mratimestamp>
+    <year>1979</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Naval / Shooter</category>
+    <rbf>StarFire</rbf>
+
+    <rom index="1"><part>01</part></rom>
+
+    <switches default="0C">
+        <dip name="Coinage" bits="0,1" ids="2 Coins/1 Player,2 Coins/1 or 2 Players,1 Coin/1 Player,1 Coin/1 or 2 Players" values="3,2,0,1"/>
+        <dip name="Game Time" bits="2,3" ids="75 Sec,90 Sec,105 Sec,120 Sec"/>
+        <dip name="Bonus difficulty" bits="4,5" ids="Easy,Normal,Hard,Very Hard"/>
+        <dip name="Demo Sounds" bits="6" ids="Off,On" values="1,0"/>
+        <dip name="Service Mode" bits="7" ids="Off,On"/>
+    </switches>
+
+    <buttons names="Fire Left,Fire Right,Move Left,Move Right,Start 1P,Start 2P,Coin 1,Coin 2" default="A,B,L,R,Start,Select,R,L"/>
+
+    <rom index="0" zip="fireone.zip" md5="none">
+        <part name="fo-ic13.7b" crc="f927f086"/>
+        <part name="fo-ic24.7c" crc="0d2d8723"/>
+        <part name="fo-ic12.6b" crc="ac7783d9"/>
+        <part name="fo-ic23.6c" crc="15c74ee7"/>
+        <part name="fo-ic11.5b" crc="721930a1"/>
+        <part name="fo-ic22.5c" crc="f0c965b4"/>
+        <part name="fo-ic10.4b" crc="27a7b2c0"/>
+        <part name="fo-ic21.4c" crc="b142c857"/>
+        <part name="fo-ic09.3b" crc="1c076b1b"/>
+        <part name="fo-ic20.3c" crc="b4ac6e71"/>
+        <part name="fo-ic08.2b" crc="5839e2ff"/>
+        <part name="fo-ic19.2c" crc="9fd85e11"/>
+        <part name="fo-ic07.1b" crc="b90baae1"/>
+        <part name="fo-ic18.1c" crc="771ee5ba"/>
+    </rom>
+
+
+</misterromdescription>

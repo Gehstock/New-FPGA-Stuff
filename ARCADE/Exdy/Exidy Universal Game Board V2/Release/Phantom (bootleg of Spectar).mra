@@ -1,0 +1,28 @@
+<misterromdescription>
+    <name>Phantom (bootleg of Spectar)</name>
+    <mameversion>0250</mameversion>
+    <setname>phantom</setname>
+    <year>1980</year>
+    <manufacturer>bootleg (Proel)</manufacturer>
+    <category>Shooter</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>03</part></rom>
+    <switches default="00,21,00">
+        <dip bits="8,9" name="Coinage" ids="2C/1C,1C/1C,1C/2C,1C/3C"/>
+        <dip bits="10" name="Top Score Award" ids="Credit,Extended Play"/>
+        <dip bits="13,14" name="Lives" ids="2,3,4,5"/>
+        <dip bits="15" name="Coin Mode" ids="Mode 1,Mode 2"/>
+        <dip bits="16,17" name="Language" ids="English,French,German,Spanish"/>
+    </switches>
+    <rom index="0" zip="spectar.zip|phantom.zip" md5="none">
+        <part repeat="4096">FF</part>
+        <part crc="c5af9d34" name="156_a2"/>
+        <part crc="30121e69" name="156_a3"/>
+        <part crc="02d7fb94" name="156_a4"/>
+        <part crc="0127bc8d" name="156_a5"/>
+        <part repeat="2048">FF</part>
+        <part crc="a4e40b67" name="1a.bin"/>
+        <part repeat="16384">FF</part>
+        <part crc="d18e5f14" name="156_d1"/>
+    </rom>
+</misterromdescription>

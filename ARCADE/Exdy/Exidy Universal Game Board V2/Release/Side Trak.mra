@@ -1,0 +1,26 @@
+<misterromdescription>
+    <name>Side Trak</name>
+    <mameversion>0250</mameversion>
+    <setname>sidetrac</setname>
+    <year>1979</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Action</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>00</part></rom>
+    <switches default="00,14">
+        <dip bits="8,9" name="Lives" ids="2,3,4,5"/>
+        <dip bits="10,11" name="Coinage" ids="1C/2C,1C/1C,2C/1C,Unused"/>
+        <dip bits="12" name="Top Score Award" ids="Off,On"/>
+    </switches>
+    <rom index="0" zip="sidetrac.zip" md5="none">
+        <part repeat="10240">FF</part>
+        <part crc="e41750ff" name="stl8a-1"/>
+        <part crc="57fb28dc" name="stl7a-2"/>
+        <part crc="4226d469" name="stl6a-2"/>
+        <part repeat="16384">FF</part>
+        <part crc="3bd1acc1" name="stl11d"/>
+        <part repeat="1536">FF</part>
+        <part crc="08710a84" name="stl9c-1"/>
+        <part repeat="1024">FF</part>
+    </rom>
+</misterromdescription>

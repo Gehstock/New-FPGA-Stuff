@@ -1,0 +1,36 @@
+<misterromdescription>
+    <name>Star Fire (Set 2)</name>
+    <mameversion>0250</mameversion>
+    <setname>starfirea</setname>
+    <mratimestamp>20261226000000</mratimestamp>
+    <year>1979</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Space / Flight</category>
+    <rbf>StarFire</rbf>
+
+    <rom index="1"><part>00</part></rom>
+
+    <switches default="00">
+        <dip name="Time" bits="0,1" ids="90 Sec,80 Sec,70 Sec,60 Sec"/>
+        <dip name="Coinage" bits="2" ids="2C/1C,1C/1C" values="1,0"/>
+        <dip name="Fuel per Coin" bits="3" ids="300,600"/>
+        <dip name="Bonus" bits="4,5" ids="300 points,500 points,700 points,None"/>
+        <dip name="Score Table Hold" bits="6" ids="fixed length,fixed length+fire"/>
+        <dip name="Service Mode" bits="7" ids="Off,On"/>
+    </switches>
+
+    <buttons names="Fire,Throttle Up,Throttle Down,Photon,Start,Coin,-,-" default="A,B,X,Y,Start,R"/>
+
+    <rom index="0" zip="starfire.zip|starfirea.zip" md5="none">
+        <part name="starfire.1a" crc="6adcd7e7"/>
+        <part name="starfire.2a" crc="835c70ea"/>
+        <part name="starfire.1b" crc="377afbef"/>
+        <part name="starfire.2b" crc="f3a833cb"/>
+        <part name="starfire.1c" crc="db625c1d"/>
+        <part name="starfire.2c" crc="68fa2ce6"/>
+        <part name="starfire.1d" crc="c6b5f1d1"/>
+        <part name="starfire.2d" crc="ab2a36a5"/>
+        <part name="starfire.1e" crc="1ac8ba8c"/>
+        <part name="starfire.2e" crc="ba8434c5"/>
+    </rom>
+</misterromdescription>

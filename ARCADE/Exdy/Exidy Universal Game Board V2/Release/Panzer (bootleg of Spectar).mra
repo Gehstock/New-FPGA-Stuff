@@ -1,0 +1,35 @@
+<misterromdescription>
+    <name>Panzer (bootleg of Spectar)</name>
+    <mameversion>0250</mameversion>
+    <setname>panzer</setname>
+    <year>1980</year>
+    <manufacturer>bootleg (Proel)</manufacturer>
+    <category>Shooter</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>03</part></rom>
+    <switches default="00,21,00">
+        <dip bits="8,9" name="Coinage" ids="2C/1C,1C/1C,1C/2C,1C/3C"/>
+        <dip bits="10" name="Top Score Award" ids="Credit,Extended Play"/>
+        <dip bits="13,14" name="Lives" ids="2,3,4,5"/>
+        <dip bits="15" name="Coin Mode" ids="Mode 1,Mode 2"/>
+        <dip bits="16,17" name="Language" ids="English,French,German,Spanish"/>
+    </switches>
+    <rom index="0" zip="spectar.zip|panzer.zip" md5="none">
+        <part repeat="4096">FF</part>
+        <part crc="a192b22b" name="p1.1a"/>
+        <part crc="19e730aa" name="p2.2a"/>
+        <part crc="2a3e7b69" name="p3.3a"/>
+        <part crc="6d224696" name="p4.4a"/>
+        <part crc="af943b5e" name="p5.5a"/>
+        <part crc="9b3d9e61" name="p6.6a"/>
+        <part crc="8ef8bc67" name="p7.7a"/>
+        <part crc="243c54f2" name="p8.8a"/>
+        <part repeat="1024">FF</part>
+        <part crc="46f473d2" name="p10.15b"/>
+        <part repeat="1024">FF</part>
+        <part crc="f01e474e" name="p9.13b"/>
+        <part repeat="16384">FF</part>
+        <part crc="9f03513e" name="sc.4d"/>
+        <part repeat="1024">FF</part>
+    </rom>
+</misterromdescription>

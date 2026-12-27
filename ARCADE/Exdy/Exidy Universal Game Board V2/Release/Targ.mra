@@ -1,0 +1,29 @@
+<misterromdescription>
+    <name>Targ</name>
+    <mameversion>0250</mameversion>
+    <setname>targ</setname>
+    <year>1980</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Shooter</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>01</part></rom>
+    <switches default="00,c9">
+        <dip bits="9" name="Pence Coinage" ids="10P/1P 50P/6P,2x10P/1P 50P/3P"/>
+        <dip bits="10" name="Top Score Award" ids="Credit,Extended Play"/>
+        <dip bits="11,12" name="Quarter Coinage" ids="1C/1C (No Display),1C/1C,2C/1C,1C/2C"/>
+        <dip bits="13,14" name="Lives" ids="5,4,3,2"/>
+        <dip bits="15" name="Currency" ids="Pence,Quarters"/>
+    </switches>
+    <rom index="0" zip="targ.zip" md5="none">
+        <part repeat="6144">FF</part>
+        <part crc="969744e1" name="hrl_10a1.10a"/>
+        <part crc="a177a72d" name="hrl_9a1.9a"/>
+        <part crc="6e6928a5" name="hrl_8a1.8a"/>
+        <part crc="e2f37f93" name="hrl_7a4.7a"/>
+        <part crc="a60a1bfc" name="hrl_6a3.6a"/>
+        <part repeat="16384">FF</part>
+        <part crc="9f03513e" name="hrl_11d-1.11d"/>
+        <part repeat="3072">FF</part>
+        <part crc="38e8024b" name="hra2b-1"/>
+    </rom>
+</misterromdescription>

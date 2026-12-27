@@ -1,0 +1,37 @@
+<misterromdescription>
+    <name>Star Fire (Set 1)</name>
+    <mameversion>0250</mameversion>
+    <setname>starfire</setname>
+    <mratimestamp>20261226000000</mratimestamp>
+    <year>1979</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Space / Flight</category>
+    <rbf>StarFire</rbf>
+
+    <rom index="1"><part>00</part></rom>
+
+    <switches default="00">
+        <dip name="Time" bits="0,1" ids="90 Sec,80 Sec,70 Sec,60 Sec"/>
+        <dip name="Coinage" bits="2" ids="2C/1C,1C/1C" values="1,0"/>
+        <dip name="Fuel per Coin" bits="3" ids="300,600"/>
+        <dip name="Bonus" bits="4,5" ids="300 points,500 points,700 points,None"/>
+        <dip name="Score Table Hold" bits="6" ids="fixed length,fixed length+fire"/>
+        <dip name="Service Mode" bits="7" ids="Off,On"/>
+    </switches>
+
+    <buttons names="Fire,Throttle Up,Throttle Down,Photon,Start,Coin,-,-" default="A,B,X,Y,Start,R"/>
+
+    <rom index="0" zip="starfire.zip" md5="none">
+        <part name="r1412-11.1a" crc="9990af64"/>
+        <part name="r1413-11.2a" crc="6e17ba33"/>
+        <part name="r1414-11.1b" crc="946175d0"/>
+        <part name="r1415-11.2b" crc="67be4275"/>
+        <part name="r1416-11.1c" crc="c56b4e07"/>
+        <part name="r1417-11.2c" crc="b4b9d3a7"/>
+        <part name="r1418-11.1d" crc="fd52ffb5"/>
+        <part name="r1419-11.2d" crc="51c69fe3"/>
+        <part name="r1420-11.1e" crc="01994ec8"/>
+        <part name="r1421-11.2e" crc="ef3d1b71"/>
+        <part name="r1422-11.1f" crc="af31dc39"/>
+    </rom>
+</misterromdescription>

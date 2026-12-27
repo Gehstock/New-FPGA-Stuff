@@ -1,0 +1,21 @@
+<misterromdescription>
+    <name>Crash (set 2)</name>
+    <mameversion>0250</mameversion>
+    <setname>crasha</setname>
+    <year>1979</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Maze</category>
+    <rbf>Circus</rbf>
+    <rom index="1"><part>03</part></rom>
+    <switches default="00,05">
+        <dip bits="8,9" name="Lives" ids="2,3,4,5"/>
+        <dip bits="10,11" name="Coinage" ids="1C/2C,1C/1C,2C/1C,Unused"/>
+        <dip bits="12" name="High Score" ids="No Award,Credit Awarded"/>
+    </switches>
+    <rom index="0" zip="crash.zip|crasha.zip" md5="none">
+        <part crc="2e47c5ee" name="nsa7.a8"/>
+        <part crc="11c8c461" name="nsa3.a4"/>
+        <part crc="a16cd133" name="nsc2.c2"/>
+        <part crc="833f81e4" name="sd14.d14"/>
+    </rom>
+</misterromdescription>

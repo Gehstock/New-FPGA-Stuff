@@ -1,4 +1,6 @@
-module mos6551_acia (
+module mos6551_acia #(
+    parameter bit EXT_CLK_115200 = 1'b1
+)(
     input  wire       clk,
     input  wire       rst,
     input  wire       clk_uart_1_8432m,
@@ -37,6 +39,7 @@ module mos6551_acia (
     reg irq_dcd;
     reg irq_dsr;
     reg tdre_internal;
+    reg ovrn_pend;
 
     reg dcd_sync0, dcd_sync1, dcd_prev;
     reg dsr_sync0, dsr_sync1, dsr_prev;
@@ -46,14 +49,12 @@ module mos6551_acia (
 
     reg tx_data_pending;
 
-    // Signale aus der UART-Clock-Domain vorab deklarieren
     reg       tx_loaded_toggle;
     reg       rx_done_toggle;
     reg       rx_frame_err;
     reg       rx_parity_err;
     reg [7:0] rx_data_out;
 
-    // Flankenerkennung für cs, damit mehrtaktige CPU-Zyklen nur 1x Seiteneffekte auslösen
     reg  cs_d;
     wire cs_pulse = cs && !cs_d;
 
@@ -69,7 +70,6 @@ module mos6551_acia (
     assign dtr   = !command[0];
     assign rts   = !((command[3:2] == 2'b01) || (command[3:2] == 2'b10) || (command[3:2] == 2'b11) || command[4]);
 
-    // Kombinatorische Datenbus-Ausgabe für sofortiges Lesen
     always @(*) begin
         case (addr)
             2'b00: dout = rdr;
@@ -86,6 +86,7 @@ module mos6551_acia (
             command         <= 8'h00;
             status          <= 8'h00;
             tdre_internal   <= 1'b1;
+            ovrn_pend       <= 1'b0;
             rdr             <= 8'h00;
             tdr             <= 8'h00;
             irq_rx_ready    <= 1'b0;
@@ -124,41 +125,47 @@ module mos6551_acia (
             tx_loaded_sync1 <= tx_loaded_sync0;
             tx_loaded_prev  <= tx_loaded_sync1;
 
-            if (!irq_dcd && (dcd_sync1 != dcd_prev) && !command[0]) begin
+            if (!irq_dcd && (dcd_sync1 != dcd_prev) && !command[0])
                 irq_dcd <= 1'b1;
-            end
-            if (!irq_dsr && (dsr_sync1 != dsr_prev) && !command[0]) begin
+            if (!irq_dsr && (dsr_sync1 != dsr_prev) && !command[0])
                 irq_dsr <= 1'b1;
-            end
 
             if (tx_loaded_sync1 != tx_loaded_prev) begin
                 tdre_internal   <= 1'b1;
                 tx_data_pending <= 1'b0;
-                if (tx_irq_en && !brk_cond) begin
+                if (tx_irq_en && !brk_cond)
                     irq_tx_ready <= 1'b1;
-                end
             end
 
             if (rx_done_sync1 != rx_done_prev) begin
-                if (status[3]) status[2] <= 1'b1;
-                status[1] <= rx_frame_err;
-                status[0] <= rx_parity_err;
-                status[3] <= 1'b1;
-                case (control[6:5])
-                    2'b00: rdr <= rx_data_out;
-                    2'b01: rdr <= {1'b0, rx_data_out[6:0]};
-                    2'b10: rdr <= {2'b00, rx_data_out[5:0]};
-                    2'b11: rdr <= {3'b000, rx_data_out[4:0]};
-                endcase
-                if (rx_irq_en) begin
-                    irq_rx_ready <= 1'b1;
+                if (status[3]) begin
+                    ovrn_pend <= 1'b1;
+                end else begin
+                    status[1] <= rx_frame_err;
+                    status[0] <= rx_parity_err;
+                    status[3] <= 1'b1;
+                    case (control[6:5])
+                        2'b00: rdr <= rx_data_out;
+                        2'b01: rdr <= {1'b0, rx_data_out[6:0]};
+                        2'b10: rdr <= {2'b00, rx_data_out[5:0]};
+                        2'b11: rdr <= {3'b000, rx_data_out[4:0]};
+                    endcase
                 end
+                if (rx_irq_en)
+                    irq_rx_ready <= 1'b1;
             end
 
             if (cs_pulse && rw) begin
                 case (addr)
                     2'b00: begin
-                        status[3:0]  <= 4'b0000;
+                        status[1:0]  <= 2'b00;
+                        if (ovrn_pend) begin
+                            status[2] <= 1'b1;
+                            status[3] <= 1'b0;
+                            ovrn_pend <= 1'b0;
+                        end else begin
+                            status[3:2] <= 2'b00;
+                        end
                         irq_rx_ready <= 1'b0;
                     end
                     2'b01: begin
@@ -180,8 +187,8 @@ module mos6551_acia (
                         irq_tx_ready    <= 1'b0;
                     end
                     2'b01: begin
-                        // Programmed Reset
                         status[2]       <= 1'b0;
+                        ovrn_pend       <= 1'b0;
                         command[4:0]    <= 5'b00000;
                         tdre_internal   <= 1'b1;
                         tx_data_pending <= 1'b0;
@@ -192,8 +199,10 @@ module mos6551_acia (
                     end
                     2'b10: begin
                         command <= din;
-                        if (din[1] || din[0]) irq_rx_ready <= 1'b0;
-                        if ((din[3:2] != 2'b01) || din[0]) irq_tx_ready <= 1'b0;
+                        if (din[1] || din[0])
+                            irq_rx_ready <= 1'b0;
+                        if ((din[3:2] != 2'b01) || din[0])
+                            irq_tx_ready <= 1'b0;
                     end
                     2'b11: control <= din;
                 endcase
@@ -207,7 +216,7 @@ module mos6551_acia (
 
     always @(*) begin
         case (control[3:0])
-            4'h0:    baud_divider = 12'd1;
+            4'h0:    baud_divider = EXT_CLK_115200 ? 12'd1 : 12'd16;
             4'h1:    baud_divider = 12'd2304;
             4'h2:    baud_divider = 12'd1536;
             4'h3:    baud_divider = 12'd1048;
@@ -312,11 +321,10 @@ module mos6551_acia (
                                 tx_counter    <= 5'd0;
                                 tx_parity_bit <= tx_parity_bit ^ tx_shift[0];
                                 tx_shift      <= {1'b1, tx_shift[7:1]};
-                                if (tx_bits_sent == word_length - 4'd1) begin
+                                if (tx_bits_sent == word_length - 4'd1)
                                     tx_state <= parity_en ? 3'd3 : 3'd4;
-                                end else begin
+                                else
                                     tx_bits_sent <= tx_bits_sent + 4'd1;
-                                end
                             end else begin
                                 tx_counter <= tx_counter + 5'd1;
                             end
@@ -345,7 +353,14 @@ module mos6551_acia (
                         txd <= 1'b1;
                         if (tx_counter == stop_ticks) begin
                             tx_counter <= 5'd0;
-                            tx_state   <= 3'd0;
+                            if (tx_pending_sync1 && !cts && !rts) begin
+                                tx_shift         <= tdr;
+                                tx_parity_bit    <= 1'b0;
+                                tx_loaded_toggle <= !tx_loaded_toggle;
+                                tx_state         <= 3'd1;
+                            end else begin
+                                tx_state <= 3'd0;
+                            end
                         end else begin
                             tx_counter <= tx_counter + 5'd1;
                         end
@@ -404,11 +419,10 @@ module mos6551_acia (
                             4'd7:    rx_shift_reg <= {1'b0, rxd, rx_shift_reg[6:1]};
                             default: rx_shift_reg <= {rxd, rx_shift_reg[7:1]};
                         endcase
-                        if (rx_bits_recv == word_length - 4'd1) begin
+                        if (rx_bits_recv == word_length - 4'd1)
                             rx_state <= parity_en ? 3'd2 : 3'd3;
-                        end else begin
+                        else
                             rx_bits_recv <= rx_bits_recv + 4'd1;
-                        end
                     end else begin
                         rx_counter <= rx_counter + 4'd1;
                     end
@@ -431,7 +445,8 @@ module mos6551_acia (
                     if (rx_counter == 4'd15) begin
                         rx_counter     <= 4'd0;
                         rx_frame_err   <= !rxd;
-                        if (!parity_en) rx_parity_err <= 1'b0;
+                        if (!parity_en)
+                            rx_parity_err <= 1'b0;
                         rx_data_out    <= rx_shift_reg;
                         rx_done_toggle <= !rx_done_toggle;
                         rx_state       <= 3'd0;

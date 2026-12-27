@@ -1,0 +1,26 @@
+<misterromdescription>
+    <name>Mouse Trap (version 5)</name>
+    <mameversion>0250</mameversion>
+    <setname>mtrap</setname>
+    <year>1981</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Maze</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>05</part></rom>
+    <switches default="00,de,00">
+        <dip bits="9,10" name="Bonus Life" ids="60000,50000,40000,30000"/>
+        <dip bits="11,12" name="Coinage" ids="1C/4C,1C/2C,2C/1C,1C/1C"/>
+        <dip bits="13,14" name="Lives" ids="5,4,3,2"/>
+        <dip bits="16" name="Free Play" ids="Off,On"/>
+    </switches>
+    <rom index="0" zip="mtrap.zip" md5="none">
+        <part repeat="8192">FF</part>
+        <part crc="bd6c3eb5" name="mtl-5_11a.11a"/>
+        <part crc="75b0593e" name="mtl-5_10a.10a"/>
+        <part crc="28dd20ff" name="mtl-5_9a.9a"/>
+        <part crc="cc09f7a4" name="mtl-5_8a.8a"/>
+        <part crc="caafbb6d" name="mtl-5_7a.7a"/>
+        <part crc="d85e52ca" name="mtl-5_6a.6a"/>
+        <part crc="c6e4d339" name="mtl_11d.11d"/>
+    </rom>
+</misterromdescription>

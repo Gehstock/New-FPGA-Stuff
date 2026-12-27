@@ -1,0 +1,30 @@
+<misterromdescription>
+    <name>Rip Cord</name>
+    <mameversion>0250</mameversion>
+    <setname>ripcord</setname>
+    <year>1979</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Action</category>
+    <rbf>Circus</rbf>
+    <rom index="1"><part>04</part></rom>
+    <switches default="00,07">
+        <dip bits="8,9" name="Lives" ids="3,5,7,9"/>
+        <dip bits="10,11" name="Coinage" ids="1C/2C,1C/1C,2C/1C,Unused"/>
+        <dip bits="12" name="High Score" ids="No Award,Award Credit"/>
+    </switches>
+    <rom index="0" zip="ripcord.zip" md5="none">
+        <part crc="56b8dc06" name="9027.1a"/>
+        <part crc="a8a78a30" name="9028.2a"/>
+        <part crc="fc5c8e07" name="9029.4a"/>
+        <part crc="b496263c" name="9030.5a"/>
+        <part crc="cdc7d46e" name="9031.6a"/>
+        <part crc="a6588bec" name="9032.7a"/>
+        <part crc="fd49b806" name="9033.8a"/>
+        <part crc="7caf926d" name="9034.9a"/>
+        <part crc="06e7adbb" name="9026.5c"/>
+        <part crc="3129527e" name="9025.4c"/>
+        <part crc="bcb88396" name="9024.2c"/>
+        <part crc="9f86ed5b" name="9023.1c"/>
+        <part crc="c9979802" name="9035.14d"/>
+    </rom>
+</misterromdescription>

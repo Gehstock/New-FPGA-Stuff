@@ -1,0 +1,30 @@
+<misterromdescription>
+    <name>Smash (bootleg of Crash)</name>
+    <mameversion>0250</mameversion>
+    <setname>smash</setname>
+    <year>1979</year>
+    <manufacturer>bootleg</manufacturer>
+    <category>Maze</category>
+    <rbf>Circus</rbf>
+    <rom index="1"><part>03</part></rom>
+    <switches default="00,05">
+        <dip bits="8,9" name="Lives" ids="2,3,4,5"/>
+        <dip bits="10,11" name="Coinage" ids="1C/2C,1C/1C,2C/1C,Unused"/>
+        <dip bits="12" name="High Score" ids="No Award,Credit Awarded"/>
+    </switches>
+    <rom index="0" zip="crash.zip|smash.zip" md5="none">
+        <part crc="b9571203" name="smash.a1"/>
+        <part crc="b4581a95" name="smash.a2"/>
+        <part crc="597555ae" name="smash.a3"/>
+        <part crc="0a15d69f" name="smash.a4"/>
+        <part crc="a9c7a328" name="smash.a5"/>
+        <part crc="c7d62d27" name="smash.a6"/>
+        <part crc="5e5af244" name="smash.a7"/>
+        <part crc="3dc50839" name="smash.a8"/>
+        <part crc="442500e5" name="smash.c4"/>
+        <part crc="3c8f7560" name="smash.c3"/>
+        <part crc="38f3e4ed" name="smash.c2"/>
+        <part crc="e9adf1e1" name="smash.c1"/>
+        <part crc="833f81e4" name="smash.d14"/>
+    </rom>
+</misterromdescription>

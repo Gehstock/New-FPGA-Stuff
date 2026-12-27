@@ -1,0 +1,31 @@
+<misterromdescription>
+    <name>Springboard (bootleg of Circus)</name>
+    <mameversion>0250</mameversion>
+    <setname>springbd</setname>
+    <year>1977</year>
+    <manufacturer>bootleg (Sub-Electro)</manufacturer>
+    <category>Action</category>
+    <rbf>Circus</rbf>
+    <rom index="1"><part>00</part></rom>
+    <switches default="00,04">
+        <dip bits="8,9" name="Lives" ids="3,5,7,9"/>
+        <dip bits="10,11" name="Coinage" ids="1C/2C,1C/1C,Unused,2C/1C"/>
+        <dip bits="12" name="High Score" ids="No Award,Credit Awarded"/>
+        <dip bits="13" name="Bonus" ids="Single Line,Super Bonus"/>
+    </switches>
+    <rom index="0" zip="circus.zip|springbd.zip" md5="none">
+        <part crc="44d65ccd" name="93448.1a"/>
+        <part crc="b8acdbc5" name="93448.2a"/>
+        <part crc="f2e25f7a" name="93448.3a"/>
+        <part crc="9dfdae38" name="93448.5a"/>
+        <part crc="c8681cf6" name="93448.6a"/>
+        <part crc="585f633e" name="93448.7a"/>
+        <part crc="d7c0dc05" name="93448.8a"/>
+        <part crc="aff835eb" name="93448.9a"/>
+        <part crc="6efc315a" name="93448.4c"/>
+        <part crc="30d72ef5" name="93448.3c"/>
+        <part crc="361da7ee" name="93448.2c"/>
+        <part crc="1f954bb3" name="93448.1c"/>
+        <part crc="2fde3930" name="93448.14d"/>
+    </rom>
+</misterromdescription>

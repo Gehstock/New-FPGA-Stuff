@@ -1,0 +1,26 @@
+<misterromdescription>
+    <name>Pepper II (version 8)</name>
+    <mameversion>0250</mameversion>
+    <setname>pepper2</setname>
+    <year>1982</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Maze</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>06</part></rom>
+    <switches default="00,de,00">
+        <dip bits="9,10" name="Bonus Life" ids="90k/180k,70k/140k,50k/100k,40k/80k"/>
+        <dip bits="11,12" name="Coinage" ids="1C/4C,1C/2C,2C/1C,1C/1C"/>
+        <dip bits="13,14" name="Lives" ids="5,4,3,2"/>
+    </switches>
+    <rom index="0" zip="pepper2.zip" md5="none">
+        <part repeat="4096">FF</part>
+        <part crc="33db4737" name="p2l-8_12a.12a"/>
+        <part crc="a1f43b1f" name="p2l-8_11a.11a"/>
+        <part crc="4d7d7786" name="p2l-8_10a.10a"/>
+        <part crc="b3362298" name="p2l-8_9a.9a"/>
+        <part crc="64d106ed" name="p2l-8_8a.8a"/>
+        <part crc="b1c6f07c" name="p2l-8_7a.7a"/>
+        <part crc="515b1046" name="p2l-8_6a.6a"/>
+        <part crc="b25160cd" name="p2l-1_11d.11d"/>
+    </rom>
+</misterromdescription>

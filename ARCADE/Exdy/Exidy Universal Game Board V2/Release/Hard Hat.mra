@@ -1,0 +1,25 @@
+<misterromdescription>
+    <name>Hard Hat</name>
+    <mameversion>0250</mameversion>
+    <setname>hardhat</setname>
+    <year>1982</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Maze</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>06</part></rom>
+    <switches default="00,de,00">
+        <dip bits="9,10" name="Bonus Life" ids="90k/180k,70k/140k,50k/100k,40k/80k"/>
+        <dip bits="11,12" name="Coinage" ids="1C/4C,1C/2C,2C/1C,1C/1C"/>
+        <dip bits="13,14" name="Lives" ids="5,4,3,2"/>
+    </switches>
+    <rom index="0" zip="hardhat.zip" md5="none">
+        <part repeat="8192">FF</part>
+        <part crc="7623deea" name="hhl-2.11a"/>
+        <part crc="e6bf2fb1" name="hhl-2.10a"/>
+        <part crc="acc2bce5" name="hhl-2.9a"/>
+        <part crc="23c7a2f8" name="hhl-2.8a"/>
+        <part crc="6f7ce1c2" name="hhl-2.7a"/>
+        <part crc="2a20cf10" name="hhl-2.6a"/>
+        <part crc="dbcdf353" name="hhl-1.11d"/>
+    </rom>
+</misterromdescription>

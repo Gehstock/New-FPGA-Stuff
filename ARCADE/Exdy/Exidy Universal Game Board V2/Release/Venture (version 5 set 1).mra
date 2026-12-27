@@ -1,0 +1,26 @@
+<misterromdescription>
+    <name>Venture (version 5 set 1)</name>
+    <mameversion>0250</mameversion>
+    <setname>venture</setname>
+    <year>1981</year>
+    <manufacturer>Exidy</manufacturer>
+    <category>Action</category>
+    <rbf>SideTrak</rbf>
+    <rom index="1"><part>04</part></rom>
+    <switches default="00,b0,00">
+        <dip bits="9,10" name="Bonus Life" ids="20000,30000,40000,50000"/>
+        <dip bits="11,12,15" name="Coinage" ids="Pence A 2C/1C B 1C/3C,Pence Unused,Pence A 1C/1C B 1C/6C,1C/1C (Alt),2C/1C,1C/1C,1C/2C"/>
+        <dip bits="13,14" name="Lives" ids="2,3,4,5"/>
+    </switches>
+    <rom index="0" zip="venture.zip" md5="none">
+        <part crc="f4e4d991" name="13a-cpu"/>
+        <part crc="c6d8cb04" name="12a-cpu"/>
+        <part crc="3bdb01f4" name="11a-cpu"/>
+        <part crc="0da769e9" name="10a-cpu"/>
+        <part crc="0ae05855" name="9a-cpu"/>
+        <part crc="4ae59676" name="8a-cpu"/>
+        <part crc="48d66220" name="7a-cpu"/>
+        <part crc="7b78cf49" name="6a-cpu"/>
+        <part crc="ea6fd981" name="vel_11d-2.11d"/>
+    </rom>
+</misterromdescription>

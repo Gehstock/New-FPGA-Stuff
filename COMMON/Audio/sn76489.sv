@@ -1,4 +1,6 @@
-module sn76489B (
+module sn76489 #(
+    parameter bit SEGA_MODE = 1'b0 // 0 = TI SN76489 (16-bit LFSR), 1 = Sega PSG (15-bit LFSR)
+) (
     input  logic               rst,
     input  logic               clk,
     input  logic               clk_en,
@@ -8,45 +10,46 @@ module sn76489B (
     output logic               ready
 );
 
-    logic [3:0]  div16;
-    logic        ce_psg;
-    logic        wr_n_d;
-    logic [2:0]  latched_reg;
+    localparam int LFSR_W    = SEGA_MODE ? 15 : 16;
+    localparam logic [LFSR_W-1:0] LFSR_INIT = {1'b1, {(LFSR_W-1){1'b0}}};
 
-    logic [9:0]  tone_per [0:2];
-    logic [9:0]  tone_cnt [0:2];
-    logic [2:0]  tone_out;
-    logic [3:0]  vol      [0:3];
+    logic [3:0]        div16;
+    logic              ce_psg;
+    logic              wr_n_d;
+    logic [2:0]        latched_reg;
 
-    logic [2:0]  noise_ctrl;
-    logic [6:0]  noise_cnt;
-    logic        noise_trig_d;
-    logic [14:0] lfsr;
+    logic [9:0]        tone_per [0:2];
+    logic [9:0]        tone_cnt [0:2];
+    logic [2:0]        tone_out;
+    logic [3:0]        vol      [0:3];
+
+    logic [2:0]        noise_ctrl;
+    logic [9:0]        noise_cnt;
+    logic              noise_div2;
+    logic [LFSR_W-1:0] lfsr;
 
     assign ready = 1'b1;
 
-    function automatic logic [7:0] vol_lut(input logic in_bit, input logic [3:0] v);
-        case (in_bit ? v : 4'hF)
+    function automatic logic [7:0] vol_lut(input logic [3:0] v);
+        case (v)
             4'h0: vol_lut = 8'd255;
             4'h1: vol_lut = 8'd203;
             4'h2: vol_lut = 8'd161;
             4'h3: vol_lut = 8'd128;
-            4'h4: vol_lut = 8'd102;
+            4'h4: vol_lut = 8'd101;
             4'h5: vol_lut = 8'd81;
             4'h6: vol_lut = 8'd64;
             4'h7: vol_lut = 8'd51;
             4'h8: vol_lut = 8'd40;
             4'h9: vol_lut = 8'd32;
-            4'hA: vol_lut = 8'd26;
+            4'hA: vol_lut = 8'd25;
             4'hB: vol_lut = 8'd20;
             4'hC: vol_lut = 8'd16;
             4'hD: vol_lut = 8'd13;
             4'hE: vol_lut = 8'd10;
-            default: vol_lut = 8'd0;
+            4'hF: vol_lut = 8'd0;
         endcase
     endfunction
-
-    wire wr_edge = wr_n_d && !wr_n;
 
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
@@ -75,7 +78,7 @@ module sn76489B (
                 end
             end
 
-            if (wr_edge) begin
+            if (wr_n_d && !wr_n) begin
                 if (din[7]) begin
                     latched_reg <= din[6:4];
                     case (din[6:4])
@@ -104,46 +107,54 @@ module sn76489B (
         end
     end
 
-    logic noise_trig;
+    logic [9:0] noise_reload;
     always_comb begin
         case (noise_ctrl[1:0])
-            2'b00: noise_trig = noise_cnt[4];
-            2'b01: noise_trig = noise_cnt[5];
-            2'b10: noise_trig = noise_cnt[6];
-            2'b11: noise_trig = tone_out[2];
+            2'd0: noise_reload = 10'h010;
+            2'd1: noise_reload = 10'h020;
+            2'd2: noise_reload = 10'h040;
+            2'd3: noise_reload = tone_per[2];
         endcase
     end
 
-    wire restart_noise = wr_edge && ((din[7] && (din[6:4] == 3'd6)) || (!din[7] && (latched_reg == 3'd6)));
+    wire lfsr_fb = noise_ctrl[2] ? (SEGA_MODE ? (lfsr[0] ^ lfsr[1]) : (lfsr[0] ^ lfsr[3])) : lfsr[0];
 
     always_ff @(posedge clk or posedge rst) begin
         if (rst) begin
-            tone_cnt[0]  <= 10'd0;
-            tone_cnt[1]  <= 10'd0;
-            tone_cnt[2]  <= 10'd0;
-            tone_out     <= 3'b000;
-            noise_cnt    <= 7'd0;
-            noise_trig_d <= 1'b0;
-            lfsr         <= 15'h4000;
+            tone_cnt[0] <= 10'd0;
+            tone_cnt[1] <= 10'd0;
+            tone_cnt[2] <= 10'd0;
+            tone_out    <= 3'b000;
+            noise_cnt   <= 10'd0;
+            noise_div2  <= 1'b0;
+            lfsr        <= LFSR_INIT;
         end else begin
-            noise_trig_d <= noise_trig;
+            if (wr_n_d && !wr_n && ((din[7] && din[6:4] == 3'd6) || (!din[7] && latched_reg == 3'd6))) begin
+                lfsr <= LFSR_INIT;
+            end
 
             if (ce_psg) begin
                 for (int i = 0; i < 3; i++) begin
-                    if (tone_cnt[i] == 10'd0) begin
+                    if (tone_per[i] <= 10'd1) begin
+                        tone_out[i] <= 1'b1;
+                        tone_cnt[i] <= 10'd0;
+                    end else if (tone_cnt[i] == 10'd0) begin
                         tone_cnt[i] <= tone_per[i] - 10'd1;
                         tone_out[i] <= ~tone_out[i];
                     end else begin
                         tone_cnt[i] <= tone_cnt[i] - 10'd1;
                     end
                 end
-                noise_cnt <= noise_cnt + 7'd1;
-            end
 
-            if (restart_noise) begin
-                lfsr <= 15'h4000;
-            end else if (!noise_trig_d && noise_trig) begin
-                lfsr <= {(noise_ctrl[2] ? (lfsr[0] ^ lfsr[1]) : lfsr[0]), lfsr[14:1]};
+                if (noise_cnt == 10'd0) begin
+                    noise_cnt  <= (noise_reload == 10'd0) ? 10'd0 : (noise_reload - 10'd1);
+                    noise_div2 <= ~noise_div2;
+                    if (noise_div2) begin
+                        lfsr <= {lfsr_fb, lfsr[LFSR_W-1:1]};
+                    end
+                end else begin
+                    noise_cnt <= noise_cnt - 10'd1;
+                end
             end
         end
     end
@@ -151,10 +162,10 @@ module sn76489B (
     logic [7:0] ch0_amp, ch1_amp, ch2_amp, ch3_amp;
     logic [9:0] mix_u;
 
-    assign ch0_amp = vol_lut(tone_out[0], vol[0]);
-    assign ch1_amp = vol_lut(tone_out[1], vol[1]);
-    assign ch2_amp = vol_lut(tone_out[2], vol[2]);
-    assign ch3_amp = vol_lut(lfsr[0],     vol[3]);
+    assign ch0_amp = tone_out[0] ? vol_lut(vol[0]) : 8'd0;
+    assign ch1_amp = tone_out[1] ? vol_lut(vol[1]) : 8'd0;
+    assign ch2_amp = tone_out[2] ? vol_lut(vol[2]) : 8'd0;
+    assign ch3_amp = lfsr[0]     ? vol_lut(vol[3]) : 8'd0;
     assign mix_u   = {2'd0, ch0_amp} + {2'd0, ch1_amp} + {2'd0, ch2_amp} + {2'd0, ch3_amp};
 
     always_ff @(posedge clk or posedge rst) begin

@@ -1,0 +1,28 @@
+<misterromdescription>
+    <name>Trapeze_Trampoline</name>
+    <mameversion>0250</mameversion>
+    <setname>trapeze</setname>
+    <year>1978</year>
+    <manufacturer>Exidy / Taito</manufacturer>
+    <category>Action</category>
+    <rbf>Circus</rbf>
+    <rom index="1"><part>01</part></rom>
+    <switches default="00,04">
+        <dip bits="11,12" name="Lives" ids="3,5,7,9"/>
+    </switches>
+    <rom index="0" zip="trapeze.zip" md5="none">
+        <part crc="fe55a601" name="9004.1a"/>
+        <part crc="37948b8d" name="9005.2a"/>
+        <part crc="b6c2e1cb" name="9008.3a"/>
+        <part crc="875fd035" name="9009.5a"/>
+        <part crc="3572445f" name="9006.6a"/>
+        <part crc="7d26899b" name="9007.7a"/>
+        <part crc="7114d163" name="9010.8a"/>
+        <part crc="325a2b38" name="9011.9a"/>
+        <part crc="e46eae6c" name="9003.4c"/>
+        <part crc="5f139f8c" name="9002.3c"/>
+        <part crc="0ddc4b45" name="9001.2c"/>
+        <part crc="0ddc4b45" name="9000.1c"/>
+        <part crc="2fde3930" name="9012.14d"/>
+    </rom>
+</misterromdescription>
