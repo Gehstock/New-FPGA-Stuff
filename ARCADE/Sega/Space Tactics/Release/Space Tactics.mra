@@ -1,0 +1,29 @@
+<misterromdescription>
+    <name>Space Tactics</name>
+    <mameversion>0251</mameversion>
+    <setname>stactics</setname>
+    <year>1980</year>
+    <manufacturer>Sega</manufacturer>
+    <category>Shooter</category>
+    <rbf>SpaceTactics</rbf>
+    <rotation>vertical (cw)</rotation>
+
+    <switches default="FF,E0">
+        <dip bits="8,10" name="Coin A" ids="1C/1C,1C/2C,1C/3C,1C/4C,1C/5C,1C/6C,2C/1C,4C/1C"/>
+        <dip bits="11,13" name="Coin B" ids="1C/1C,1C/2C,1C/3C,1C/4C,1C/5C,1C/6C,2C/1C,4C/1C"/>
+        <dip bits="14,15" name="Bonus Barrier" ids="None,10000,20000,30000"/>
+    </switches>
+
+    <buttons names="Fire,Start,Coin 1,Coin 2,-,-" default="A,Start,Select,R,-,-"/>
+
+    <rom index="0" zip="stactics.zip" md5="none">
+        <part name="epr-218x" crc="b1186ad2"/>
+        <part name="epr-219x" crc="3b86036d"/>
+        <part name="epr-220x" crc="c58702da"/>
+        <part name="epr-221x" crc="e327639e"/>
+        <part name="epr-222y" crc="24dd2bcc"/>
+        <part name="epr-223x" crc="7fef0940"/>
+        <part name="epr-217"  crc="38259f5f"/>
+        <part name="pr54"     crc="9640bd6e"/>
+    </rom>
+</misterromdescription>

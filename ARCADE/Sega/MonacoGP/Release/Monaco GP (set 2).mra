@@ -1,0 +1,40 @@
+<misterromdescription>
+    <name>Monaco GP (set 2)</name>
+    <mameversion>0251</mameversion>
+    <setname>monacogpa</setname>
+    <year>1980</year>
+    <manufacturer>Sega</manufacturer>
+    <category>Racing</category>
+    <rbf>MonacoGP</rbf>
+    <rotation>vertical (cw)</rotation>
+
+    <switches default="FF,FB">
+        <dip bits="8" name="Coinage" ids="1C/2C,1C/1C"/>
+        <dip bits="9,10" name="Game Time" ids="80 seconds,90 seconds,100 seconds,109 seconds"/>
+    </switches>
+
+    <buttons names="Gas,Gear,Test,Tilt,Credit,Coin,-" default="A,B,Start,Y,X,Select,-"/>
+
+    <rom index="0" zip="monacogpa.zip|monacogp.zip" md5="none">
+        <part name="prb-01.ic59" crc="7a66ed4c"/>
+        <part name="prb-02.ic65" crc="5d7a8f12"/>
+        <part name="prb-04.ic71" crc="ff31eb01"/>
+        <part name="prb-13.ic77" crc="8ffdc2f0"/>
+        <part name="prb-03.ic84" crc="dde29dea"/>
+        <part name="prb-14.ic98" crc="8ec80107" offset="0x0200" length="0x0200"/>
+        <part name="prb-14.ic98" crc="8ec80107" offset="0x0000" length="0x0200"/>
+        <part name="prb-15.ic111" crc="6b8ad9bc"/>
+        <part name="prb-16.ic17" crc="719c5ca4" offset="0x0000" length="0x0200"/>
+        <part name="prb-16.ic17" crc="719c5ca4" offset="0x0200" length="0x0200"/>
+        <part name="prb-10.ic30" crc="058e53cf"/>
+        <part name="prb-11.ic51" crc="e8ba0794"/>
+        <part name="prb-05.ic64" crc="d50641d9"/>
+        <part name="prb-08.ic99" crc="ecc5d1a2"/>
+        <part name="prb-07.ic106" crc="986eda32"/>
+        <part name="prb-06.ic113" crc="8ebd50bb"/>
+        <part name="prb-09.ic120" crc="ddd9004e"/>
+        <part name="prm38.ic115" crc="82dd0a0f"/>
+        <part name="prm39.ic105" crc="6acfa0da"/>
+        <part name="prm40.ic21" crc="87d12d57"/>
+    </rom>
+</misterromdescription>

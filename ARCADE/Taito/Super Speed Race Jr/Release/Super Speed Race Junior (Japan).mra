@@ -1,0 +1,17 @@
+<misterromdescription>
+    <name>Super Speed Race Junior (Japan)</name>
+    <mameversion>0274</mameversion>
+    <setname>ssrj</setname>
+    <mratimestamp>20261227000000</mratimestamp>
+    <year>1985</year>
+    <manufacturer>Taito</manufacturer>
+    <category>Racing</category>
+    <rbf>ssrj</rbf>
+    <rom index="0" zip="ssrj.zip" md5="none">
+        <part name="a40-01.bin" crc="1ff7dbff"/>
+        <part name="a40-02.bin" crc="bbb36f9f"/>
+        <part name="a40-03.bin" crc="3753182a"/>
+        <part name="a40-04.bin" crc="96471816"/>
+        <part name="a40-05.bin" crc="dce9169e"/>
+    </rom>
+</misterromdescription>
