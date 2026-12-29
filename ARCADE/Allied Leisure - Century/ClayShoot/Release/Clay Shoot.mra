@@ -1,0 +1,25 @@
+<misterromdescription>
+	<name>Clay Shoot</name>
+	<mameversion>0270</mameversion>
+	<setname>clayshoo</setname>
+	<year>1979</year>
+	<manufacturer>Allied Leisure</manufacturer>
+	<category>Shooter</category>
+	<rbf>clayshoot</rbf>
+
+	<switches default="00,00">
+		<dip bits="5,6" name="P1 Skill" ids="Amateur,Pro,Expert"/>
+		<dip bits="7,8" name="P2 Skill" ids="Amateur,Pro,Expert"/>
+		<dip bits="9,10" name="Coinage" ids="1C_1C,1C_2C,2C_3C,Free Play"/>
+		<dip bits="11" name="Demo Sounds" ids="On,Off"/>
+		<dip bits="12,13" name="Time/Bonus" ids="60/6k-90/6k,60/6k-120/8k,90/9.5k-150/9.5k,90/9.5k-190/11k"/>
+	</switches>
+
+	<rom index="0" zip="clayshoo.zip" md5="none">
+		<part name="0.d8" crc="9df9d9e3"/>
+		<part name="1.d7" crc="5134a631"/>
+		<part name="2.d6" crc="5b5a67f6"/>
+		<part name="3.d5" crc="7eda8e44"/>
+		<part name="4.d4" crc="3da16196"/>
+	</rom>
+</misterromdescription>
