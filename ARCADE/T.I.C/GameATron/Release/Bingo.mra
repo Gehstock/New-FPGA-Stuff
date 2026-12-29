@@ -1,0 +1,21 @@
+<misterromdescription>
+    <name>Bingo</name>
+    <mameversion>0270</mameversion>
+    <setname>bingo</setname>
+    <year>1983</year>
+    <manufacturer>Game-A-Tron</manufacturer>
+    <category>Gambling</category>
+    <rbf>GameAT</rbf>
+
+    <rom index="0" zip="bingo.zip" md5="none">
+        <part name="revb.u2" crc="0322e2b5" />
+        <part repeat="0x2000">FF</part>
+        <part name="revb.u23" crc="8d15fc35" />
+        <part name="revb.u22" crc="60254c3b" />
+        <part name="revb.u21" crc="b8cc348b" />
+    </rom>
+
+    <rom index="1">
+        <part>00</part>
+    </rom>
+</misterromdescription>

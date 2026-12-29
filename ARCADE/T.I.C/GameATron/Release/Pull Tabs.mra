@@ -1,0 +1,21 @@
+<misterromdescription>
+    <name>Pull Tabs</name>
+    <mameversion>0270</mameversion>
+    <setname>pulltabs</setname>
+    <year>1983</year>
+    <manufacturer>Game-A-Tron</manufacturer>
+    <category>Gambling</category>
+    <rbf>GameAT</rbf>
+
+    <rom index="0" zip="pulltabs.zip" md5="none">
+        <part name="pull-tabs-1-90.u00" crc="7cfd490d" />
+        <part repeat="0x2000">FF</part>
+        <part name="pt-3b-v.u33" crc="3505cec1" />
+        <part name="pt-2g-v.u32" crc="4a3f4f36" />
+        <part name="pt-1r-v.u31" crc="6d1b80f4" />
+    </rom>
+
+    <rom index="1">
+        <part>02</part>
+    </rom>
+</misterromdescription>

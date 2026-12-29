@@ -1,0 +1,22 @@
+<misterromdescription>
+    <name>Four In One Poker</name>
+    <mameversion>0270</mameversion>
+    <setname>poker41</setname>
+    <year>1983</year>
+    <manufacturer>Game-A-Tron</manufacturer>
+    <category>Gambling / Cards</category>
+    <rbf>GameAT</rbf>
+
+    <rom index="0" zip="poker41.zip" md5="none">
+        <part name="poker.u00" crc="8361fccd" />
+        <part name="poker-4-1.u08" crc="61e71f31" />
+        <part repeat="0x1000">FF</part>
+        <part name="black.u33" crc="3f8a2d59" />
+        <part name="poker-g.u32" crc="3e7772b2" />
+        <part name="poker-r.u31" crc="18d090ec" />
+    </rom>
+
+    <rom index="1">
+        <part>01</part>
+    </rom>
+</misterromdescription>
