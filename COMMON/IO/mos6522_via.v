@@ -93,14 +93,14 @@ module mos6522_via (
     wire cb2_pulse_out = ((m_pcr & 8'hE0) == 8'hA0);
     wire cb2_auto_hs   = ((m_pcr & 8'hC0) == 8'h80);
 
-    wire [7:0] input_pa     = pa_i;
+    wire [7:0] input_pa     = (m_out_a & m_ddr_a) | (pa_i & ~m_ddr_a);
     wire [7:0] input_pb_raw = (m_out_b & m_ddr_b) | (pb_i & ~m_ddr_b);
     wire [7:0] input_pb     = t1_set_pb7 ? ((input_pb_raw & 8'h7F) | {m_t1_pb7, 7'h00}) : input_pb_raw;
 
-    assign pa_o   = m_out_a;
     assign pa_oe  = m_ddr_a;
-    assign pb_o   = t1_set_pb7 ? {m_t1_pb7, m_out_b[6:0]} : m_out_b;
     assign pb_oe  = t1_set_pb7 ? (m_ddr_b | 8'h80) : m_ddr_b;
+    assign pa_o   = m_out_a | ~pa_oe;
+    assign pb_o   = (t1_set_pb7 ? {m_t1_pb7, m_out_b[6:0]} : m_out_b) | ~pb_oe;
 
     assign ca2_o  = ((m_pcr & 8'h0C) == 8'h0C) ? m_pcr[1] : m_out_ca2;
     assign ca2_oe = m_pcr[3];

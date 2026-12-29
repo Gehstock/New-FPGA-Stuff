@@ -81,8 +81,9 @@ module mos6532_riot (
             edge_pos  <= 1'b0;
             pa7_d     <= 1'b1;
         end else begin
+            pa7_d <= pa7;
+
             if (clk_en) begin
-                pa7_d <= pa7;
                 if (tick) begin
                     tval <= tval - 8'd1;
                     if (!spinning)
@@ -102,7 +103,7 @@ module mos6532_riot (
                     irq_timer <= 1'b0;
                     if (spinning) begin
                         spinning <= 1'b0;
-                        pcnt     <= presc_max(psel);
+                        pcnt     <= 10'd0;
                     end
                 end
             end
@@ -110,7 +111,7 @@ module mos6532_riot (
             if (wr_timer) begin
                 tval      <= din;
                 psel      <= addr[1:0];
-                pcnt      <= presc_max(addr[1:0]);
+                pcnt      <= 10'd0;
                 spinning  <= 1'b0;
                 irq_timer <= 1'b0;
                 ie_timer  <= addr[3];
@@ -121,10 +122,9 @@ module mos6532_riot (
                 ie_edge  <= addr[1];
             end
 
-            if (rd_flags)
+            if (rd_timer || rd_flags)
                 irq_edge <= 1'b0;
-
-            if (clk_en && (pa7 != pa7_d) && (pa7 == edge_pos))
+            if ((pa7 != pa7_d) && (pa7 == edge_pos))
                 irq_edge <= 1'b1;
 
             if (wr_port) begin

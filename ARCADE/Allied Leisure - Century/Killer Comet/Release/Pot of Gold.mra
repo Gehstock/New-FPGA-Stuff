@@ -1,0 +1,63 @@
+<misterromdescription>
+	<name>Pot of Gold</name>
+	<mameversion>0260</mameversion>
+	<setname>potogold</setname>
+	<year>1982</year>
+	<manufacturer>Pacific Polytechnical Corp. (Game Plan license)</manufacturer>
+	<category>Maze</category>
+	<rbf>KILLCOM</rbf>
+
+	<buttons names="Start 1P,Start 2P,Coin 1,Coin 2" default="Start,Select,R1,L1"/>
+
+	<switches default="FF,7E,FF,FF">
+		<!-- DSW0 (SW1:1-8) -> status[15:8] -->
+		<dip bits="8,11"  name="Coin B"        ids="1C/7C,1C/5C,1C/6C,1C/1C" default="3"/>
+		<dip bits="9,13"  name="Max Credits"   ids="40,30,20,10" default="3"/>
+		<dip bits="10"    name="Cabinet"       ids="Cocktail,Upright" default="1"/>
+		<dip bits="12"    name="Free Play"     ids="On,Off" default="1"/>
+		<dip bits="14,15" name="Coin A"        ids="1C/4C,1C/2C,1C/3C,1C/1C" default="3"/>
+
+		<!-- DSW1 (SW2:1-8) -> status[23:16] -->
+		<dip bits="16"    name="Demo Sounds"   ids="On,Off" default="0"/>
+		<dip bits="17"    name="SW2:2 Unused"  ids="On,Off" default="1"/>
+		<dip bits="18"    name="SW2:3 Unused"  ids="On,Off" default="1"/>
+		<dip bits="19"    name="Lives"         ids="4,3" default="1"/>
+		<dip bits="20"    name="SW2:5 Unused"  ids="On,Off" default="1"/>
+		<dip bits="21"    name="SW2:6 Unused"  ids="On,Off" default="1"/>
+		<dip bits="22,23" name="Bonus Life"    ids="90000,30000,60000,None" default="1"/>
+
+		<!-- DSW2 (SW3:1-8 Audio Board DSW A) -> status[31:24] -->
+		<dip bits="24"    name="SW3:1 Unused"  ids="On,Off" default="1"/>
+		<dip bits="25"    name="SW3:2 Unused"  ids="On,Off" default="1"/>
+		<dip bits="26"    name="SW3:3 Unused"  ids="On,Off" default="1"/>
+		<dip bits="27"    name="SW3:4 Unused"  ids="On,Off" default="1"/>
+		<dip bits="28"    name="SW3:5 Unused"  ids="On,Off" default="1"/>
+		<dip bits="29"    name="SW3:6 Unused"  ids="On,Off" default="1"/>
+		<dip bits="30"    name="SW3:7 Unused"  ids="On,Off" default="1"/>
+		<dip bits="31"    name="SW3:8 Unused"  ids="On,Off" default="1"/>
+
+		<!-- DSW3 (SW4:1-8 Audio Board DSW B) -> status[39:32] -->
+		<dip bits="32"    name="SW4:1 Unused"  ids="On,Off" default="1"/>
+		<dip bits="33"    name="SW4:2 Unused"  ids="On,Off" default="1"/>
+		<dip bits="34"    name="SW4:3 Unused"  ids="On,Off" default="1"/>
+		<dip bits="35"    name="SW4:4 Unused"  ids="On,Off" default="1"/>
+		<dip bits="36"    name="SW4:5 Unused"  ids="On,Off" default="1"/>
+		<dip bits="37"    name="SW4:6 Unused"  ids="On,Off" default="1"/>
+		<dip bits="38"    name="SW4:7 Unused"  ids="On,Off" default="1"/>
+		<dip bits="39"    name="SW4:8 Unused"  ids="On,Off" default="1"/>
+	</switches>
+
+	<rom index="0" zip="potogold.zip|leprechn.zip" md5="none">
+		<part name="pog.pg1" crc="9f1dbda6"/>
+		<part name="pog.pg2" crc="a70e3811"/>
+		<part name="pog.pg3" crc="81cfb516"/>
+		<part name="pog.pg4" crc="d61b1f33"/>
+		<part name="pog.pg5" crc="eee7597e"/>
+		<part name="pog.pg6" crc="25e682bc"/>
+		<part name="pog.pg7" crc="84399f54"/>
+		<part name="pog.pg8" crc="3be50b9c"/>
+		<part name="pog.snd" crc="6651e294"/>
+	</rom>
+
+	<rom index="1"><part>03</part></rom>
+</misterromdescription>

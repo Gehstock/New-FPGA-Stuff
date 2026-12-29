@@ -1,0 +1,74 @@
+<misterromdescription>
+	<name>Kaos</name>
+	<mameversion>0260</mameversion>
+	<setname>kaos</setname>
+	<year>1981</year>
+	<manufacturer>Game Plan</manufacturer>
+	<category>Platform</category>
+	<rbf>KILLCOM</rbf>
+
+	<buttons names="Jump,Fire,Start 1P,Start 2P,Coin 1,Coin 2,Coin 3" default="A,B,Start,Select,R1,L1,R2"/>
+
+	<switches default="EE,D1,FF,FF">
+		<!-- DSW0 (SW1:1-8) -> status[15:8] -->
+		<dip bits="8,11"  name="Coinage"       ids="2C/1C,1C/14C,1C/13C,1C/12C,1C/11C,1C/10C,1C/9C,1C/8C,1C/7C,1C/6C,1C/5C,1C/4C,1C/3C,1C/2C,1C/1C,2C/3C" default="14"/>
+		<dip bits="12"    name="Demo Sounds"   ids="On,Off" default="0"/>
+		<dip bits="13,14" name="Max Credits"   ids="40,30,20,10" default="3"/>
+		<dip bits="15"    name="Free Play"     ids="On,Off" default="1"/>
+
+		<!-- DSW1 (SW2:1-8) -> status[23:16] -->
+		<dip bits="16"    name="Lives"         ids="4,3" default="1"/>
+		<dip bits="17"    name="Speed"         ids="Slow,Fast" default="0"/>
+		<dip bits="18,19" name="Bonus Life"    ids="10k 30k 60k,10k 30k,10k,No Bonus" default="0"/>
+		<dip bits="20"    name="Number of $"   ids="12,8" default="1"/>
+		<dip bits="21"    name="Bonus erg"     ids="Every screen,Every other screen" default="0"/>
+		<dip bits="22"    name="SW2:7 Unused"  ids="On,Off" default="1"/>
+		<dip bits="23"    name="Cabinet"       ids="Cocktail,Upright" default="1"/>
+
+		<!-- DSW2 (SW3:1-8 Audio Board DSW A) -> status[31:24] -->
+		<dip bits="24"    name="SW3:1 Unused"  ids="On,Off" default="1"/>
+		<dip bits="25"    name="SW3:2 Unused"  ids="On,Off" default="1"/>
+		<dip bits="26"    name="SW3:3 Unused"  ids="On,Off" default="1"/>
+		<dip bits="27"    name="SW3:4 Unused"  ids="On,Off" default="1"/>
+		<dip bits="28"    name="SW3:5 Unused"  ids="On,Off" default="1"/>
+		<dip bits="29"    name="SW3:6 Unused"  ids="On,Off" default="1"/>
+		<dip bits="30"    name="SW3:7 Unused"  ids="On,Off" default="1"/>
+		<dip bits="31"    name="SW3:8 Unused"  ids="On,Off" default="1"/>
+
+		<!-- DSW3 (SW4:1-8 Audio Board DSW B) -> status[39:32] -->
+		<dip bits="32"    name="SW4:1 Unused"  ids="On,Off" default="1"/>
+		<dip bits="33"    name="SW4:2 Unused"  ids="On,Off" default="1"/>
+		<dip bits="34"    name="SW4:3 Unused"  ids="On,Off" default="1"/>
+		<dip bits="35"    name="SW4:4 Unused"  ids="On,Off" default="1"/>
+		<dip bits="36"    name="SW4:5 Unused"  ids="On,Off" default="1"/>
+		<dip bits="37"    name="SW4:6 Unused"  ids="On,Off" default="1"/>
+		<dip bits="38"    name="SW4:7 Unused"  ids="On,Off" default="1"/>
+		<dip bits="39"    name="SW4:8 Unused"  ids="On,Off" default="1"/>
+	</switches>
+
+	<rom index="0" zip="kaos.zip" md5="none">
+		<!-- 0x8000 - 0x8FFF (Offset 0x0000 - 0x0FFF): unbenutzt -->
+		<part repeat="0x1000">FF</part>
+		<!-- 0x9000 - 0xBFFF (Offset 0x1000 - 0x3FFF): erste 2KB jeder ROM -->
+		<part name="kaosab.g2" crc="b23d858f" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.j2" crc="4861e5dc" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.j1" crc="e055db3f" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.g1" crc="35d7c467" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.f1" crc="995b9260" offset="0x0000" length="0x0800"/>
+		<part name="kaosab.e1" crc="3da5202a" offset="0x0000" length="0x0800"/>
+		<!-- 0xC000 - 0xCFFF (Offset 0x4000 - 0x4FFF): unbenutzt -->
+		<part repeat="0x1000">FF</part>
+		<!-- 0xD000 - 0xFFFF (Offset 0x5000 - 0x7FFF): zweite 2KB jeder ROM (ROM_CONTINUE) -->
+		<part name="kaosab.g2" crc="b23d858f" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.j2" crc="4861e5dc" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.j1" crc="e055db3f" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.g1" crc="35d7c467" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.f1" crc="995b9260" offset="0x0800" length="0x0800"/>
+		<part name="kaosab.e1" crc="3da5202a" offset="0x0800" length="0x0800"/>
+		<!-- 0x8000 - 0x8FFF im Download: Audio-ROM -->
+		<part name="kaossnd.e1" crc="ab23d52a"/>
+		<part name="kaossnd.e1" crc="ab23d52a"/>
+	</rom>
+
+	<rom index="1"><part>04</part></rom>
+</misterromdescription>
