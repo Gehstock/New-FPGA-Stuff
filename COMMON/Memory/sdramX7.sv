@@ -1,5 +1,4 @@
 module sdramX7 (
-	// interface to the MT48LC16M16 chip
 	inout  reg [15:0] SDRAM_DQ,
 	output reg [12:0] SDRAM_A,
 	output reg        SDRAM_DQML,
@@ -10,11 +9,9 @@ module sdramX7 (
 	output            SDRAM_nRAS,
 	output            SDRAM_nCAS,
 
-	// cpu/chipset interface
 	input             init_n,
 	input             clk,
 
-	// Bank 0/1: Upload + 4 CPU-ROM-Ports (16-Bit)
 	input             port1_req,
 	output reg        port1_ack,
 	input             port1_we,
@@ -32,7 +29,6 @@ module sdramX7 (
 	input      [16:1] cpu4_addr,
 	output reg [15:0] cpu4_q,
 
-	// Bank 2/3: Upload + 3 Grafik-ROM-Ports (32-Bit)
 	input             port2_req,
 	output reg        port2_ack,
 	input             port2_we,
@@ -40,19 +36,25 @@ module sdramX7 (
 	input       [1:0] port2_ds,
 	input      [15:0] port2_d,
 	output reg [31:0] port2_q,
-	
-	input      [17:2] bg_addr,
-	output reg [31:0] bg_q,
-	input      [17:2] fg_addr,
-	output reg [31:0] fg_q,
-	input      [17:2] sp_addr,
-	output reg [31:0] sp_q
+
+input             bg_req,
+output reg        bg_ack = 1'b0,
+input      [18:2] bg_addr,
+output reg [31:0] bg_q,
+input             fg_req,
+output reg        fg_ack = 1'b0,
+input      [18:2] fg_addr,
+output reg [31:0] fg_q,
+input             sp_req,
+output reg        sp_ack = 1'b0,
+input      [18:2] sp_addr,
+output reg [31:0] sp_q
 );
 
 parameter MHZ = 16'd96;
 
 localparam RASCAS_DELAY   = 3'd2;
-localparam BURST_LENGTH   = 3'b001; // 2 words burst
+localparam BURST_LENGTH   = 3'b001;
 localparam ACCESS_TYPE    = 1'b0;
 localparam CAS_LATENCY    = 3'd2;
 localparam OP_MODE        = 2'b00;
@@ -108,14 +110,16 @@ assign SDRAM_nWE  = sd_cmd[0];
 reg [24:1] addr_latch[2];
 reg [24:1] addr_latch_next[2];
 reg [16:1] addr_last[5];
-reg [17:2] addr_last2[4];
 reg [15:0] din_latch[2];
 reg  [1:0] oe_latch;
 reg  [1:0] we_latch;
 reg  [1:0] ds[2];
 
-reg        port1_state;
-reg        port2_state;
+reg port1_state = 1'b0;
+reg port2_state = 1'b0;
+reg bg_state_r  = 1'b0;
+reg fg_state_r  = 1'b0;
+reg sp_state_r  = 1'b0;
 
 localparam PORT_NONE = 3'd0;
 localparam PORT_CPU1 = 3'd1;
@@ -135,7 +139,6 @@ reg        refresh;
 reg [10:0] refresh_cnt;
 wire       need_refresh = (refresh_cnt >= RFRSH_CYCLES);
 
-// PORT1: Bank 0,1 (4 CPUs)
 always @(*) begin
 	if (refresh) begin
 		next_port[0] = PORT_NONE;
@@ -161,20 +164,19 @@ always @(*) begin
 	end
 end
 
-// PORT2: Bank 2,3 (BG, FG, Sprites)
 always @(*) begin
 	if (port2_req ^ port2_state) begin
 		next_port[1] = PORT_REQ;
 		addr_latch_next[1] = { 1'b1, port2_a };
-	end else if (bg_addr != addr_last2[PORT_BG]) begin
+	end else if (bg_req ^ bg_state_r) begin
 		next_port[1] = PORT_BG;
-		addr_latch_next[1] = { 1'b1, 6'd0, bg_addr, 1'b0 };
-	end else if (fg_addr != addr_last2[PORT_FG]) begin
+		addr_latch_next[1] = { 1'b1, 5'd0, bg_addr, 1'b0 };
+	end else if (fg_req ^ fg_state_r) begin
 		next_port[1] = PORT_FG;
-		addr_latch_next[1] = { 1'b1, 6'd0, fg_addr, 1'b0 };
-	end else if (sp_addr != addr_last2[PORT_SP]) begin
+		addr_latch_next[1] = { 1'b1, 5'd0, fg_addr, 1'b0 };
+	end else if (sp_req ^ sp_state_r) begin
 		next_port[1] = PORT_SP;
-		addr_latch_next[1] = { 1'b1, 6'd0, sp_addr, 1'b0 };
+		addr_latch_next[1] = { 1'b1, 5'd0, sp_addr, 1'b0 };
 	end else begin
 		next_port[1] = PORT_NONE;
 		addr_latch_next[1] = addr_latch[1];
@@ -204,7 +206,6 @@ always @(posedge clk) begin
 			end
 		end
 	end else begin
-		// RAS phase Bank 0,1
 		if(t == STATE_RAS0) begin
 			addr_latch[0] <= addr_latch_next[0];
 			port[0] <= next_port[0];
@@ -227,7 +228,6 @@ always @(posedge clk) begin
 			end
 		end
 
-		// RAS phase Bank 2,3
 		if(t == STATE_RAS1) begin
 			refresh <= 1'b0;
 			addr_latch[1] <= addr_latch_next[1];
@@ -244,7 +244,9 @@ always @(posedge clk) begin
 					din_latch[1] <= port2_d;
 					port2_state <= port2_req;
 				end else begin
-					addr_last2[next_port[1]] <= addr_latch_next[1][17:2];
+					if (next_port[1] == PORT_BG) bg_state_r <= bg_req;
+					if (next_port[1] == PORT_FG) fg_state_r <= fg_req;
+					if (next_port[1] == PORT_SP) sp_state_r <= sp_req;
 					{ oe_latch[1], we_latch[1] } <= 2'b10;
 					ds[1] <= 2'b11;
 				end
@@ -257,7 +259,6 @@ always @(posedge clk) begin
 			end
 		end
 
-		// CAS phase Bank 0,1
 		if(t == STATE_CAS0 && (we_latch[0] || oe_latch[0])) begin
 			sd_cmd <= we_latch[0] ? CMD_WRITE : CMD_READ;
 			{ SDRAM_DQMH, SDRAM_DQML } <= ~ds[0];
@@ -269,7 +270,6 @@ always @(posedge clk) begin
 			SDRAM_BA <= addr_latch[0][24:23];
 		end
 
-		// CAS phase Bank 2,3
 		if(t == STATE_CAS1 && (we_latch[1] || oe_latch[1])) begin
 			sd_cmd <= we_latch[1] ? CMD_WRITE : CMD_READ;
 			{ SDRAM_DQMH, SDRAM_DQML } <= ~ds[1];
@@ -281,7 +281,6 @@ always @(posedge clk) begin
 			SDRAM_BA <= addr_latch[1][24:23];
 		end
 
-		// Data returned Bank 0,1
 		if(t == STATE_READ0 && oe_latch[0]) begin
 			case(port[0])
 				PORT_REQ:  begin port1_q <= sd_din; port1_ack <= port1_req; end
@@ -293,7 +292,6 @@ always @(posedge clk) begin
 			endcase
 		end
 
-		// Data returned Bank 2,3 (Low 16-Bit = Plane 0 & Plane 1)
 		if(t == STATE_READ1 && oe_latch[1]) begin
 			case(port[1])
 				PORT_REQ: port2_q[15:0] <= sd_din;
@@ -306,13 +304,12 @@ always @(posedge clk) begin
 
 		if(t == STATE_DS1b && oe_latch[1]) { SDRAM_DQMH, SDRAM_DQML } <= ~ds[1];
 
-		// Data returned Bank 2,3 (High 16-Bit = Plane 2)
 		if(t == STATE_READ1b && oe_latch[1]) begin
 			case(port[1])
 				PORT_REQ: begin port2_q[31:16] <= sd_din; port2_ack <= port2_req; end
-				PORT_BG : begin    bg_q[31:16] <= sd_din; end
-				PORT_FG : begin    fg_q[31:16] <= sd_din; end
-				PORT_SP : begin    sp_q[31:16] <= sd_din; end
+				PORT_BG : begin    bg_q[31:16] <= sd_din; bg_ack <= bg_req; end
+				PORT_FG : begin    fg_q[31:16] <= sd_din; fg_ack <= fg_req; end
+				PORT_SP : begin    sp_q[31:16] <= sd_din; sp_ack <= sp_req; end
 				default: ;
 			endcase
 		end
